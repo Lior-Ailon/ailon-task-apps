@@ -111,6 +111,8 @@ tr.dom.open .car{transform:rotate(90deg)}
 .tcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .tcard h3{margin:0 0 6px;font-size:.92rem}
 .tcard h3 span{background:var(--brand-l);color:var(--brand-d);border-radius:99px;padding:1px 9px;font-size:.75rem;margin-inline-start:6px}
+.allh{margin:14px 0 8px;font-size:.92rem;font-weight:800;color:var(--brand-d)}
+.allopen{margin-bottom:10px}
 details.all summary{cursor:pointer;font-weight:800;color:var(--brand-d);font-size:.85rem;margin-top:6px}
 .note{background:#fff6e5;border:1px solid #f1dfae;color:#775a10;border-radius:10px;padding:10px 13px;font-size:.85rem;margin-bottom:14px}
 footer{font-size:.75rem;color:var(--soft);text-align:center;padding-top:8px}
@@ -198,6 +200,10 @@ function qhtml(x){
   if(v.o){ src=`<div class="qsrc">מקור ${LANGNAME[v.l]||''} · <span dir="auto">${esc(v.o)}</span></div>`; }
   return `<div class="quote">${esc(v.t)}${src}</div>`;
 }
+const EMPTY_RX=[/^$/,/^אין$/,/^הכל בסדר$/,/^לא ידוע לי$/,/^לא יודע$/,/^[\-–—\.]*$/,/^איו? לי מה להגיד$/,/^לא ישפיע$/,/^הכ?ול טוב$/];
+const qtext=x=>(typeof x==='string'?x:((x&&x.t)||'')).trim();
+const meaningful=x=>!EMPTY_RX.some(r=>r.test(qtext(x)));
+const qcount=c=>(c.all||[]).filter(meaningful).length;
 
 async function api(body){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.json();}
 $('u').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
@@ -443,15 +449,23 @@ function themes(s){
   if(!cm){ $('topicChips').innerHTML='';$('themes').innerHTML='<p class="hint">בחרו מחלקה כדי לראות את התשובות הפתוחות שלה.</p>';return}
   const topics=Object.keys(cm);
   if(!cm[ST.topic]) ST.topic=topics[0];
-  $('topicChips').innerHTML=topics.map(t=>`<button class="chip ${t===ST.topic?'on':''}" data-t="${esc(t)}">${esc(OPENQ[t]||cm[t].short)}<b>${cm[t].answered}</b></button>`).join('');
+  $('topicChips').innerHTML=topics.map(t=>`<button class="chip ${t===ST.topic?'on':''}" data-t="${esc(t)}">${esc(OPENQ[t]||cm[t].short)}<b>${qcount(cm[t])}</b></button>`).join('');
   $('topicChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ST.topic=b.dataset.t;themes(s)});
   const c=cm[ST.topic];
+  const list=(c.all||[]).filter(meaningful);
+  const quoted=new Set(); (c.themes||[]).forEach(th=>(th.quotes||[]).forEach(q=>quoted.add(qtext(q))));
+  const cards=(c.themes||[]).slice(0,6);
   let html='';
-  (c.themes||[]).slice(0,6).forEach(th=>{
+  cards.forEach(th=>{
     html+=`<div class="tcard"><h3>${esc(th.name)}<span>${th.count}</span></h3>${(th.quotes||[]).map(q=>qhtml(q)).join('')}</div>`;
   });
-  if(!(c.themes||[]).length) html+='<p class="hint">לא זוהו תמות חוזרות בתשובות של ההיקף הזה (מעט תשובות או תשובות מגוונות מאוד).</p>';
-  html+=`<details class="all"><summary>פתיחת כל המלל (${c.all.length})</summary>${c.all.map(q=>qhtml(q)).join('')}</details>`;
+  if(!cards.length){
+    html+=`<h3 class="allh">כל התשובות (${list.length})</h3><div class="allopen">${list.map(q=>qhtml(q)).join('')}</div>`;
+  }else{
+    const extra=list.filter(q=>!quoted.has(qtext(q)));
+    html+=`<h3 class="allh">תשובות נוספות (${extra.length})</h3><div class="allopen">${extra.length?extra.map(q=>qhtml(q)).join(''):'<p class="hint">כל התשובות שויכו לתמות שלמעלה.</p>'}</div>`;
+  }
+  html+=`<details class="all"><summary>פתיחת כל המלל (${list.length})</summary>${list.map(q=>qhtml(q)).join('')}</details>`;
   $('themes').innerHTML=html;
 }
 </script>
