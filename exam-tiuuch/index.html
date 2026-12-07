@@ -6,6 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta name="version" content="2026-08-01-v1">
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://base44.app" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>מבחן רישוי תיווך נדל"ן</title>
 <style>
@@ -194,6 +195,12 @@ body {
 <meta name="apple-mobile-web-app-title" content="מבחן רישוי ת">
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
 <script src="../_shared/ailon-design.js?v=1" defer></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="מבחן הכנה לרישוי מתווכי נדל"ן — 125 שאלות רשמיות, סינון לפי נושא, טיימר וניתוח טעויות.">
+<meta property="og:title" content="מבחן רישוי תיווך נדל&quot;ן">
+<meta property="og:description" content="מבחן הכנה לרישוי מתווכי נדל"ן — 125 שאלות רשמיות, סינון לפי נושא, טיימר וניתוח טעויות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
 </head>
 <body><button class="dark-toggle" onclick="toggleDark()" id="darkBtn">🌙</button>
 <div class="exam-tip-bar" id="exam-daily-tip"><div class="et-title">⏳ טוען טיפ יומי...</div></div>
@@ -221,6 +228,7 @@ body {
   <div id="topicFilterWrap" style="display:none;">
     <div style="font-size:13px;color:#555;margin-bottom:8px;font-weight:700;">🔍 סנן לפי נושא:</div>
     <div class="topic-filter" id="topicFilter"></div>
+    <div id="topicPicked" style="font-size:12px;color:#0f3460;margin-top:8px;font-weight:600;"></div>
   </div>
 
   <div id="app"></div>
@@ -485,6 +493,7 @@ const ALL_QUESTIONS = [
 ];
 
 let currentQuestions = [];
+let TOTAL = 25;
 let currentIndex = 0;
 let score = 0;
 let mistakes = [];
@@ -500,21 +509,28 @@ function shuffle(a) {
 }
 
 function startExam() {
-  currentQuestions = shuffle(ALL_QUESTIONS).slice(0, 25);
+  var pool = selectedTopic ? ALL_QUESTIONS.filter(function(q){ return q.law === selectedTopic; }) : ALL_QUESTIONS;
+  currentQuestions = shuffle(pool).slice(0, Math.min(25, pool.length));
+  TOTAL = currentQuestions.length;
   currentIndex = 0;
   score = 0;
   mistakes = [];
   answered = false;
+  resetTimer();
   renderQuestion();
 }
 
 function renderStart() {
+  var last = lastResult(), best = bestResult();
+  var histHtml = last ? `<p style="font-weight:700;color:#0f3460">📊 הציון האחרון שלך: ${last.percent}% (${new Date(last.date).toLocaleDateString('he-IL')})${best && best.percent > last.percent ? ' · השיא שלך: ' + best.percent + '%' : ''}</p>` : '';
   document.getElementById('app').innerHTML = `
     <div class="start-screen">
       <h2>🎓 ברוכים הבאים למבחן ההכנה</h2>
-      <p>המבחן מכיל <strong>25 שאלות אקראיות</strong> מתוך בנק של <strong>75 שאלות ממבחנים רשמיים</strong>.</p>
-      <p>המקורות: ינואר 2023, מאי 2023, יולי 2023 — שאלות ותשובות אמיתיות של רשם המתווכים.</p>
-      <p>ציון עובר: <strong>60 ומעלה</strong> (15 שאלות נכונות).</p>
+      ${histHtml}
+      <p>המבחן מכיל <strong>עד 25 שאלות אקראיות</strong> מתוך בנק של <strong>125 שאלות ממבחנים רשמיים</strong> (או את כל השאלות בנושא שנבחר).</p>
+      <p>המקורות: ינואר 2023, מאי 2023, יולי 2023, מאי 2025, יולי 2025 — שאלות ותשובות אמיתיות של רשם המתווכים.</p>
+      <p>בחר נושא למטה כדי להתמקד בחוק אחד, או השאר "הכל" למבחן מלא.</p>
+      <p>ציון עובר: <strong>60 ומעלה</strong>.</p>
       <p>בסוף המבחן — סיכום הטעויות עם הסבר לכל שאלה.</p>
       <button class="start-btn" onclick="startExam()">🚀 התחל מבחן</button>
     </div>
@@ -523,12 +539,12 @@ function renderStart() {
 
 function renderQuestion() {
   const q = currentQuestions[currentIndex];
-  const progress = ((currentIndex) / 25) * 100;
+  const progress = (currentIndex / TOTAL) * 100;
   const shuffledOpts = shuffle(q.opts.map((o, i) => ({ text: o, origIdx: i })));
 
   document.getElementById('app').innerHTML = `
     <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
-    <div class="progress-text">שאלה ${currentIndex + 1} מתוך 25 | ✓ נכון עד כה: ${score} | 📁 ${q.source}</div>
+    <div class="progress-text">שאלה ${currentIndex + 1} מתוך ${TOTAL} | ✓ נכון עד כה: ${score} | 📁 ${q.source}</div>
     <div class="card">
       <div class="question-num">שאלה ${currentIndex + 1}</div>
       <div class="law-badge">📋 ${q.law}</div>
@@ -542,7 +558,7 @@ function renderQuestion() {
       </div>
       <div class="explanation" id="explanation"></div>
       <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
-        ${currentIndex < 24 ? 'שאלה הבאה ←' : 'סיים מבחן ✓'}
+        ${currentIndex < TOTAL - 1 ? 'שאלה הבאה ←' : 'סיים מבחן ✓'}
       </button>
     </div>
   `;
@@ -563,7 +579,7 @@ function selectAnswer(origIdx, btn, shuffledOpts) {
 
   if (!isCorrect) {
     btn.classList.add('wrong');
-    mistakes.push({ q: q.q, law: q.law, source: q.source, yourAnswer: q.opts[origIdx], correctAnswer: q.opts[q.correct], explain: q.explain });
+    mistakes.push({ q: q.q, law: q.law, source: q.source, yourAnswer: q.opts[origIdx], correctAnswer: q.opts[q.correct], explain: q.explain, obj: q });
   } else {
     score++;
   }
@@ -579,7 +595,7 @@ function selectAnswer(origIdx, btn, shuffledOpts) {
 function nextQuestion() {
   currentIndex++;
   answered = false;
-  if (currentIndex >= 25) {
+  if (currentIndex >= TOTAL) {
     renderResults();
   } else {
     renderQuestion();
@@ -587,8 +603,11 @@ function nextQuestion() {
 }
 
 function renderResults() {
-  const percent = Math.round((score / 25) * 100);
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; timerActive = false; }
+  var tg0 = document.getElementById('timerToggle'); if (tg0) tg0.checked = false;
+  const percent = Math.round((score / TOTAL) * 100);
   const passed = percent >= 60;
+  saveResult(percent, score, TOTAL);
 
   const mistakesHtml = mistakes.length > 0 ? `
     <div class="mistakes-section">
@@ -610,14 +629,40 @@ function renderResults() {
       <div class="score-circle ${passed ? 'pass' : 'fail'}">${percent}%</div>
       <div class="result-title">${passed ? '🎉 עברת את המבחן!' : '😔 לא עברת הפעם'}</div>
       <div class="result-subtitle">
-        ${score} מתוך 25 נכון | ציון: ${percent}% | ${passed ? 'מעל 60% ✓' : 'נדרש 60% לפחות'}
+        ${score} מתוך ${TOTAL} נכון | ציון: ${percent}% | ${passed ? 'מעל 60% ✓' : 'נדרש 60% לפחות'}
       </div>
       ${mistakesHtml}
       <button class="retry-btn" onclick="startExam()">
         ${passed ? '🔄 מבחן חדש' : '🔄 נסה שוב — שאלות חדשות!'}
       </button>
+      ${mistakes.length ? `<button class="retry-btn" onclick="practiceMistakes()" style="margin-top:10px;background:linear-gradient(135deg,#16213e,#0f3460)">🎯 תרגל רק את ${mistakes.length} השאלות שטעיתי</button>` : ''}
     </div>
   `;
+}
+
+function saveResult(percent, score, total) {
+  try {
+    var hist = JSON.parse(localStorage.getItem('exam_tiuuch_history') || '[]');
+    hist.unshift({ date: new Date().toISOString(), percent: percent, score: score, total: total });
+    localStorage.setItem('exam_tiuuch_history', JSON.stringify(hist.slice(0, 10)));
+  } catch(e) {}
+}
+function examHistory() {
+  try { return JSON.parse(localStorage.getItem('exam_tiuuch_history') || '[]'); } catch(e) { return []; }
+}
+function lastResult() { var h = examHistory(); return h.length ? h[0] : null; }
+function bestResult() {
+  var h = examHistory();
+  if (!h.length) return null;
+  return h.reduce(function(a,b){ return b.percent > a.percent ? b : a; });
+}
+function practiceMistakes() {
+  if (!mistakes.length) return;
+  currentQuestions = mistakes.map(function(m){ return m.obj; }).filter(Boolean);
+  TOTAL = currentQuestions.length;
+  currentIndex = 0; score = 0; mistakes = []; answered = false;
+  resetTimer();
+  renderQuestion();
 }
 
 renderStart();
@@ -635,28 +680,55 @@ function toggleTimer() {
       const disp = document.getElementById('timerDisplay');
       disp.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
       if (timerSeconds <= 300) disp.classList.add('warning');
-      if (timerSeconds <= 0) { clearInterval(timerInterval); alert('הזמן נגמר! ⏰'); showResults(); }
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval); timerInterval = null; timerActive = false;
+        var tg = document.getElementById('timerToggle'); if (tg) tg.checked = false;
+        alert('הזמן נגמר! ⏰ — המבחן נסגר, הנה התוצאות');
+        renderResults();
+      }
     }, 1000);
   } else if (!timerActive && timerInterval) {
     clearInterval(timerInterval); timerInterval = null;
   }
 }
 
+function resetTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  timerSeconds = 2700;
+  var disp = document.getElementById('timerDisplay');
+  if (disp) { disp.textContent = '45:00'; disp.classList.remove('warning'); }
+  var tg = document.getElementById('timerToggle');
+  if (tg) tg.checked = false;
+  timerActive = false;
+}
+
 // === TOPIC FILTER ===
 const allTopics = [...new Set(ALL_QUESTIONS.map(q => q.law))];
 let selectedTopic = null;
+function pickTopic(t, btn) {
+  selectedTopic = t;
+  document.querySelectorAll('.topic-btn').forEach(function(x){ x.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  var lbl = document.getElementById('topicPicked');
+  var n = t ? ALL_QUESTIONS.filter(function(q){ return q.law === t; }).length : ALL_QUESTIONS.length;
+  if (lbl) lbl.textContent = t ? ('נבחר: ' + t + ' — ' + n + ' שאלות במאגר, המבחן יבנה מהן') : ('כל הנושאים — ' + n + ' שאלות במאגר');
+  if (currentQuestions.length) {
+    if (confirm('להתחיל מבחן חדש' + (t ? ' בנושא ' + t : '') + '? המבחן הנוכחי יסתיים.')) startExam();
+  }
+}
+
 function initTopicFilter() {
   const wrap = document.getElementById('topicFilterWrap');
   const cont = document.getElementById('topicFilter');
   wrap.style.display = 'block';
   const allBtn = document.createElement('button');
   allBtn.className = 'topic-btn active'; allBtn.textContent = 'הכל';
-  allBtn.onclick = () => { selectedTopic = null; document.querySelectorAll('.topic-btn').forEach(b=>b.classList.remove('active')); allBtn.classList.add('active'); };
+  allBtn.onclick = () => pickTopic(null, allBtn);
   cont.appendChild(allBtn);
   allTopics.forEach(t => {
     const b = document.createElement('button');
     b.className = 'topic-btn'; b.textContent = t;
-    b.onclick = () => { selectedTopic = t; document.querySelectorAll('.topic-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); };
+    b.onclick = () => pickTopic(t, b);
     cont.appendChild(b);
   });
 }
@@ -730,9 +802,12 @@ if (localStorage.getItem('exam_dark_mode') === '1') {
   });
 }
 </script>
-<!-- Back to Mentor-IT --><div style="position:fixed;bottom:16px;left:16px;z-index:9999;"><a href="../mentorlon/dashboard.html" style="display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:700;font-size:13px;font-family:Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px rgba(13,148,136,0.35);">← Mentor-IT</a></div>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});}
 </script>
+<div class="ailon-fab" style="position:fixed;bottom:16px;left:16px;z-index:9998;">
+<a href="../mentorlon/dashboard.html" style="display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:13px;font-family:'Heebo','Segoe UI',Arial,sans-serif;box-shadow:0 4px 16px rgba(13,148,136,.35);">← Mentor-IT</a>
+</div>
+<script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>

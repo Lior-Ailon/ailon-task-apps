@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl" data-ailon-ribbon>
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://base44.app" crossorigin>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -761,7 +762,8 @@ input:focus,select:focus,textarea:focus{
     if (headerEl) {
       var userBar = document.createElement('div');
       userBar.style = 'display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:rgba(255,255,255,0.9);direction:rtl;';
-      userBar.innerHTML = '<span>👋 שלום, <b>' + (display || username) + '</b></span>' +
+      var safeTxt = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+      userBar.innerHTML = '<span>👋 שלום, <b>' + safeTxt(display || username) + '</b></span>' +
         '<button onclick="shkufLogout()" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:4px 12px;border-radius:8px;font-size:11px;cursor:pointer;">התנתק</button>';
       headerEl.appendChild(userBar);
     }
@@ -789,6 +791,17 @@ input:focus,select:focus,textarea:focus{
 
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
 <script src="../_shared/ailon-design.js?v=1" defer></script>
+<style>html{--ailon-shell-gap:78px !important}</style>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="ש.ק.ו.פ — תוכנית 21 יום להטמעת הרגלים: מעקב יומי, רצף, כלים וייצוא התקדמות.">
+<meta property="og:title" content="ש.ק.ו.פ — הטמעת הרגלים | AILON Task">
+<meta property="og:description" content="ש.ק.ו.פ — תוכנית 21 יום להטמעת הרגלים: מעקב יומי, רצף, כלים וייצוא התקדמות.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="https://base44.app/api/apps/69f63b4536d7a2c6688403df/files/mp/public/69f63b4536d7a2c6688403df/2212f6c08_ailon_hex_final_v3.png">
+<link rel="apple-touch-icon" href="https://base44.app/api/apps/69f63b4536d7a2c6688403df/files/mp/public/69f63b4536d7a2c6688403df/2212f6c08_ailon_hex_final_v3.png">
+<meta name="theme-color" content="#0d9488">
 </head>
 <body class="has-nav">
 
@@ -1323,7 +1336,8 @@ function renderToolkit() {
 }
 
 function startJourney() {
-  state.startDate = new Date().toISOString().split('T')[0];
+  const _d = new Date();
+  state.startDate = _d.getFullYear() + '-' + String(_d.getMonth()+1).padStart(2,'0') + '-' + String(_d.getDate()).padStart(2,'0');
   state.currentDay = 1;
   save();
   document.getElementById('bottom-nav').style.display = 'flex';
@@ -1334,16 +1348,19 @@ function startJourney() {
 // ===== TRACKER =====
 function getCurrentDay() {
   if (!state.startDate) return 1;
-  const start = new Date(state.startDate);
+  // תאריך מקומי (ולא UTC) כדי למנוע קפיצת יום סביב חצות
+  const p = String(state.startDate).split('-');
+  const start = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1);
   const today = new Date();
+  today.setHours(0, 0, 0, 0);
   const diff = Math.floor((today - start) / (1000*60*60*24));
-  return Math.min(diff + 1, 21);
+  return Math.max(1, diff + 1);
 }
 
 function renderTracker() {
   const day = getCurrentDay();
   const d = state.days[day - 1];
-  if (!d) { renderComplete(); return; }
+  if (!d || day > 21) { renderComplete(); return; }
 
   const totalPoints = state.days.reduce((s,x) => s + (x.status === 'done' ? x.points : 0), 0);
   const maxPoints = state.days.reduce((s,x) => s + x.points, 0);
@@ -1486,11 +1503,15 @@ function showEncouragement(day) {
 }
 
 function renderComplete() {
+  const _done = state.days.filter(d => d.status === 'done').length;
+  const _all = _done >= 21;
   document.getElementById('tracker-content').innerHTML = `
     <div class="celebration">
-      <div class="big-emoji">🏆</div>
-      <h2>הטמעת את ההרגל!</h2>
-      <p>21 ימים. הצלחת. "${state.habitName}" הוא עכשיו חלק ממי שאתה.</p>
+      <div class="big-emoji">${_all ? '🏆' : '📋'}</div>
+      <h2>${_all ? 'הטמעת את ההרגל!' : 'המסע הסתיים'}</h2>
+      <p>${_all
+        ? `21 ימים. הצלחת. "${escHtml(state.habitName)}" הוא עכשיו חלק ממי שאתה.`
+        : `${_done} מתוך 21 ימים הושלמו. "${escHtml(state.habitName)}". אפשר להתחיל סבב חדש ולקחת איתך את מה שלמדת.`}</p>
     </div>
     <div class="stat-row">
       <div class="stat-box">
@@ -1545,6 +1566,8 @@ function renderJourney() {
   `;
 }
 
+function escHtml(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
 // ===== PROFILE =====
 function renderProfile() {
   document.getElementById('profile-content').innerHTML = `
@@ -1552,19 +1575,19 @@ function renderProfile() {
       <div class="card-title">👤 הפרופיל שלי</div>
       <div style="margin-bottom:12px">
         <div style="font-size:0.8rem;color:var(--gray)">ההרגל שלי</div>
-        <div style="font-size:1.1rem;font-weight:700;color:var(--teal-dark)">${state.habitName}</div>
+        <div style="font-size:1.1rem;font-weight:700;color:var(--teal-dark)">${escHtml(state.habitName)}</div>
       </div>
       <div style="margin-bottom:12px">
         <div style="font-size:0.8rem;color:var(--gray)">המצב ההתחלתי</div>
-        <div style="font-size:0.9rem;color:var(--navy2)">${state.habitCurrent || 'לא הוגדר'}</div>
+        <div style="font-size:0.9rem;color:var(--navy2)">${escHtml(state.habitCurrent) || 'לא הוגדר'}</div>
       </div>
       <div style="margin-bottom:12px">
         <div style="font-size:0.8rem;color:var(--gray)">המטרה שלי</div>
-        <div style="font-size:0.9rem;color:var(--navy2)">${state.habitGoal || 'לא הוגדר'}</div>
+        <div style="font-size:0.9rem;color:var(--navy2)">${escHtml(state.habitGoal) || 'לא הוגדר'}</div>
       </div>
       <div style="margin-bottom:12px">
         <div style="font-size:0.8rem;color:var(--gray)">הסיבה שלי</div>
-        <div style="font-size:0.9rem;color:var(--navy2);font-style:italic">"${state.habitWhy || 'לא הוגדר'}"</div>
+        <div style="font-size:0.9rem;color:var(--navy2);font-style:italic">"${escHtml(state.habitWhy) || 'לא הוגדר'}"</div>
       </div>
       <div class="divider"></div>
       <div style="font-size:0.8rem;color:var(--gray)">תאריך התחלה: ${state.startDate || 'טרם התחיל'}</div>
@@ -1583,6 +1606,10 @@ function renderProfile() {
     </div>
 
     <div style="height:8px"></div>
+    <button class="btn btn-primary" onclick="exportProgress()">⬇️ ייצוא ההתקדמות (CSV)</button>
+    <div style="height:8px"></div>
+    <a class="btn btn-outline" href="formulas.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">📄 דף הנוסחאות — Atomic Habits</a>
+    <div style="height:8px"></div>
     <button class="btn btn-outline" onclick="if(confirm('האם אתה בטוח?')) resetApp()">🔄 התחל מחדש</button>
   `;
 }
@@ -1591,6 +1618,25 @@ function setReminder() {
   const h = document.getElementById('reminder-h').value;
   const m = document.getElementById('reminder-m').value;
   alert(`✅ תזכורת הוגדרה ל-${h}:${String(m).padStart(2,'0')}\n\n💡 כדי שהתזכורת תעבוד:\n1. הוסף אפליקציה זו למסך הבית\n2. אפשר התראות בדפדפן`);
+}
+
+function exportProgress() {
+  if (!state.days || !state.days.length) { alert('עוד אין תוכנית לשמור. התחל הרגל כדי לייצר התקדמות.'); return; }
+  var esc = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var rows = [['יום','שלב','כותרת','משימה','סטטוס','נקודות','הערות'].map(esc).join(',')];
+  state.days.forEach(function(d){
+    rows.push([d.day, d.phase, d.title, d.task, d.status, d.points, d.notes].map(esc).join(','));
+  });
+  var done = state.days.filter(function(d){ return d.status === 'done'; }).length;
+  var pts = state.days.reduce(function(a,d){ return a + (d.status === 'done' ? d.points : 0); }, 0);
+  rows.push('');
+  rows.push([esc('סיכום'), esc(state.habitName || ''), esc(done + ' מתוך ' + state.days.length + ' ימים'), esc(pts + ' נקודות'), esc('תאריך התחלה: ' + (state.startDate || ''))].join(','));
+  var blob = new Blob(['\ufeff' + rows.join('\n')], {type: 'text/csv;charset=utf-8;'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'shkuf-progress-' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
 }
 
 function resetApp() {
@@ -1812,5 +1858,6 @@ function ailonSubmitFeedback(){
         .modal { width: 95% !important; padding: 20px !important; }
     }
     </style><a href="../mentorlon/index.html" class="ailon-mentor-btn">🧭 Mentor-IT</a>
+<script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>

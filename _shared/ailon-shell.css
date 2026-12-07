@@ -13,3 +13,4 @@
 /* Accessible focus + touch targets for every interactive element */
 button,a[role="button"],input[type="submit"],.btn,.button{min-height:44px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #0d9488;outline-offset:2px}
+@media print{body{padding-bottom:0!important}}

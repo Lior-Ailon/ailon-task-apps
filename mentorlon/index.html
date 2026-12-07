@@ -6,6 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta name="version" content="2026-08-13-v6">
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://base44.app" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="manifest" href="manifest.json?v=2.0.0">
 <meta name="theme-color" content="#0d9488">
@@ -117,6 +118,20 @@
   .forgot-link:hover { color: #67e8f9; }
   .footer-note { text-align: center; font-size: 12px; color: #64748b; margin-top: 24px; }
 
+  .public-tools { margin-top: 24px; }
+  .public-tools-title { font-size: 13px; color: #94a3b8; text-align: center; margin-bottom: 10px; }
+  .public-tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .ptool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    padding: 12px 6px; min-height: 64px; border-radius: 12px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(94,234,212,0.15); color: #e2e8f0; font-size: 11px; font-weight: 700;
+    text-decoration: none; text-align: center; line-height: 1.3; transition: all .2s; position: relative; z-index: 10; }
+  .ptool .ico { font-size: 18px; }
+  .ptool:hover, .ptool:focus-visible { background: rgba(20,184,166,0.16); border-color: #14b8a6; color: #fff; }
+  .trainee-link { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: #5eead4;
+    text-decoration: none; position: relative; z-index: 10; }
+  .trainee-link:hover { color: #67e8f9; }
+  @media (max-width: 480px) { .public-tools-grid { grid-template-columns: repeat(2, 1fr); } }
+
   .slogan-bar {
     text-align: center; margin-top: 20px; padding: 10px 16px;
     background: rgba(20,184,166,0.08); border: 1px solid rgba(94,234,212,0.12); border-radius: 10px;
@@ -148,6 +163,12 @@
   <link rel="apple-touch-icon" href="https://base44.app/api/apps/69f63b4536d7a2c6688403df/files/mp/public/69f63b4536d7a2c6688403df/2212f6c08_ailon_hex_final_v3.png">
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
 <script src="../_shared/ailon-design.js?v=1" defer></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="פלטפורמת המנטורינג של AILON Task — דשבורדים למאמן ולמתאמן, כלי אימון ומעגל חיים.">
+<meta property="og:title" content="Mentor-IT — פלטפורמת המנטורינג של AILON Task">
+<meta property="og:description" content="פלטפורמת המנטורינג של AILON Task — דשבורדים למאמן ולמתאמן, כלי אימון ומעגל חיים.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
 </head>
 <body>
   <a href="#main-content" class="skip-link">דלג לתוכן</a>
@@ -211,6 +232,16 @@
       <button class="submit-btn" id="registerBtn" onclick="doRegister()">צור חשבון מאמן</button>
     </div>
     <div class="error-msg" id="errorMsg"></div>
+  </div>
+  <div class="public-tools">
+    <div class="public-tools-title">הכלים פתוחים גם בלי חשבון</div>
+    <div class="public-tools-grid">
+      <a class="ptool" href="./relationships.html"><span class="ico">❤️</span><span>ניהול זוגיות</span></a>
+      <a class="ptool" href="./emotions.html"><span class="ico">😊</span><span>ניהול רגשות</span></a>
+      <a class="ptool" href="./parenting.html"><span class="ico">👨‍👧</span><span>חינוך ילדים</span></a>
+      <a class="ptool" href="./positive-thinking.html"><span class="ico">💭</span><span>חשיבה חיובית</span></a>
+    </div>
+    <a class="trainee-link" href="./trainee-login.html">מתאמן? כניסה למרחב האישי ›</a>
   </div>
   <div class="slogan-bar">✨ Dream it. Plan it. Achieve it.</div>
   <div class="footer-note">🔒 כל מאמן מקבל מרחב נתונים נפרד ומאובטח</div>
@@ -310,7 +341,7 @@ function checkPwdStrength(v) {
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 <!-- Floating Back to Top -->
-<button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="חזרה לראש העמוד" class="fixed bottom-6 left-6 z-50 hidden bg-teal-600 hover:bg-teal-700 text-white p-3 rounded-full shadow-lg transition-all transform hover:scale-105" style="position:fixed; bottom:24px; left:24px; z-index:9999; display:none; background-color:#0d9488; color:#ffffff; border:none; border-radius:50%; width:44px; height:44px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.25); align-items:center; justify-content:center;">
+<button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="חזרה לראש העמוד" class="ailon-fab fixed bottom-6 left-6 z-50 hidden bg-teal-600 hover:bg-teal-700 text-white p-3 rounded-full shadow-lg transition-all transform hover:scale-105" style="position:fixed; bottom:24px; left:24px; z-index:9999; display:none; background-color:#0d9488; color:#ffffff; border:none; border-radius:50%; width:44px; height:44px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.25); align-items:center; justify-content:center;">
   <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
 </button>
 <script>
@@ -322,5 +353,6 @@ function checkPwdStrength(v) {
     }
   });
 </script>
+<script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>

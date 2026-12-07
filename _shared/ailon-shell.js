@@ -59,6 +59,20 @@
     if (b) b.classList.remove('is-hidden');
   });
 
+  // מרווח תחתון דינמי: הדוק לא יכסה תוכן או כפתור בסוף העמוד
+  function ailonClearance(dock) {
+    var apply = function () {
+      if (!dock.parentNode) return;
+      var r = dock.getBoundingClientRect();
+      var need = Math.ceil(window.innerHeight - r.top + 12);
+      var cur = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+      if (need > cur) document.body.style.paddingBottom = need + 'px';
+    };
+    requestAnimationFrame(apply);
+    window.addEventListener('resize', apply);
+    window.addEventListener('load', apply);
+  }
+
   function build() {
     css();
     var dock = document.createElement('div');
@@ -85,6 +99,7 @@
     }
     if (document.querySelector('.ailon-fab')) dock.style.bottom = 'calc(var(--ailon-shell-gap) + 60px)';
     if (dock.children.length) document.body.appendChild(dock);
+    if (dock.children.length) ailonClearance(dock);
 
     window.addEventListener('keydown', function (e) {
       if (e.altKey && (e.key === 'h' || e.key === 'H') && !isPortal) { location.href = PORTAL; }
