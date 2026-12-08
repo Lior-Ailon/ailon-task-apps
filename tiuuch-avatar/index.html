@@ -57,6 +57,14 @@ body{font-family:'Heebo',system-ui,sans-serif;background:linear-gradient(180deg,
 </style>
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
 <script src="../_shared/ailon-design.js?v=1" defer></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="אווטארית שמדברת איתך, שואלת ומסבירה — תרגול בעל פה ל-125 שאלות מבחינת התיווך ב-12 נושאים, עם קול, משוב והסברים.">
+<meta property="og:title" content="אווטארית התיווך · העוצמה שבפרשה">
+<meta property="og:description" content="אווטארית שמדברת איתך, שואלת ומסבירה — תרגול בעל פה ל-125 שאלות מבחינת התיווך ב-12 נושאים, עם קול, משוב והסברים.">
+<meta property="og:image" content="https://lior-ailon.github.io/ailon-task-apps/tiuuch-avatar/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
 </head>
 <body>
 <div class="app">
@@ -174,6 +182,7 @@ function newRound(){
   let pool=QS.filter(q=>!state.topic||q.law===state.topic);
   state.deck=pool.sort(()=>Math.random()-.5).slice(0,10);
   state.idx=0; state.score=0; state.answered=false;
+  const fb=document.getElementById('finishBox'); if(fb) fb.remove();
   $('talkBox').classList.toggle('hidden', state.mode!=='talk');
   $('opts').classList.toggle('hidden', state.mode==='talk');
   render();
@@ -184,6 +193,7 @@ function render(){
   $('counter').textContent=(state.idx+1)+' / '+state.deck.length;
   $('score').textContent='✅ '+state.score;
   $('prog').style.width=((state.idx)/state.deck.length*100)+'%';
+  $('prog').parentNode.setAttribute('aria-hidden','true');
   state.answered=false;
   if(state.mode==='quiz'){
     $('bubble').innerHTML='<b>שאלה:</b> '+q.q;
@@ -208,6 +218,7 @@ function answer(i,btn){
     if(j===q.correct) b.classList.add('correct');
     if(j===i&&!ok) b.classList.add('wrong');
   });
+  $('prog').style.width=(((state.idx+1)/state.deck.length)*100)+'%';
   if(ok){state.score++;$('score').textContent='✅ '+state.score;}
   const lead= ok?'נכון מאוד. ':'לא בדיוק. ';
   $('bubble').innerHTML=(ok?'<b>✅ נכון.</b> ':'<b>❌ לא מדויק.</b> ')+(q.explain||'');
@@ -227,11 +238,20 @@ function finish(){
   say(state.mode==='quiz'?(state.score>=n*0.8?'done':'next'):'done', msg);
   $('opts').innerHTML='';
   state.idx=n-1;
+  const oldBox=document.getElementById('finishBox'); if(oldBox) oldBox.remove();
+  const box=document.createElement('div'); box.id='finishBox'; box.style.marginTop='12px';
+  const again=document.createElement('button');
+  again.type='button'; again.className='primary'; again.textContent='סבב חדש';
+  again.onclick=()=>{ const b=document.getElementById('finishBox'); if(b) b.remove(); newRound(); };
+  box.appendChild(again);
+  $('stage').appendChild(box);
 }
 
 /* ===== דיבור חופשי (דיון) ===== */
 $('talkInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.value.trim()) handleTalk(e.target.value.trim()); });
-function handleTalk(txt){
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function handleTalk(raw){
+  const txt=esc(raw);
   const q=state.deck[state.idx]; if(!q) return;
   const words=txt.split(/\s+/).length;
   const good=words>=4;
@@ -258,5 +278,6 @@ silenceBrowser(); setInterval(silenceBrowser, 1500);
 /* PWA */
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=4').catch(()=>{}); }
 </script>
+<script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>

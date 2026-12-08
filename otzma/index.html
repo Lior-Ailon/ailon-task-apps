@@ -68,6 +68,8 @@ h1 b{color:var(--gold)}
 </style>
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
 <script src="../_shared/ailon-design.js?v=1" defer></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:locale" content="he_IL">
 </head>
 <body>
 <div class="wrap">
@@ -163,5 +165,7 @@ if(navigator.share){
 
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
 </script>
+<script>window.AILON_SHELL={share:false};</script>
+<script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>
