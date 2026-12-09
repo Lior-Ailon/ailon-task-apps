@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08",
+ "generated": "2026-12-09",
  "total": 63,
  "categories": [
   "עסקים",
@@ -794,7 +794,7 @@
    "desc2": "מדמה מבחן אמיתי, בלי לחכות לבוחן.",
    "url": "https://lior-ailon.github.io/ailon-task-apps/tiuuch-avatar/",
    "local": "tiuuch-avatar/index.html",
-   "updated": "2026-11-13",
+   "updated": "2026-12-08",
    "daysSince": 5,
    "sizeKB": 22156,
    "children": []
@@ -810,7 +810,7 @@
    "desc2": "כל ערוצי המיזם במקום אחד.",
    "url": "https://lior-ailon.github.io/ailon-task-apps/otzma/",
    "local": "otzma/index.html",
-   "updated": "2026-11-13",
+   "updated": "2026-12-08",
    "daysSince": 4,
    "sizeKB": 13,
    "children": []
@@ -858,7 +858,7 @@
    "desc2": "המיזם של חגית — תוכן חינוכי שנבנה פרק אחר פרק.",
    "url": "https://lior-ailon.github.io/hagit-stories/",
    "local": "hagit-stories/index.html",
-   "updated": "2026-11-13",
+   "updated": "2026-12-08",
    "daysSince": 9,
    "sizeKB": 4596,
    "children": []
