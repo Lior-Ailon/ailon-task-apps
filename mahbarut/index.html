@@ -256,13 +256,34 @@ function sliceFor(pop,co,dept){
   return s;
 }
 /* when the user picked a single department, aggregate manager scope across all allowed depts */
+function popOf(s){
+  if(!s) return null;
+  if(ST.pop==='all') return s;
+  const r=s.roles&&s.roles[ST.pop];
+  if(!r||!r.n||r.n<5) return {popBlocked:true};
+  return Object.assign({},s,r,{label:s.label,roster:s.roster,completion:s.completion});
+}
+/* a set of departments: use the company slice when the set covers the whole company (it carries the employee/manager split) */
+function listSlice(list){
+  if(!list.length) return null;
+  const cos=[...new Set(list.map(d=>d.company))];
+  if(cos.length===1){
+    const c=D.slices['company:'+cos[0]];
+    const parts=list.map(d=>D.slices['dept:'+d.key]).filter(Boolean);
+    if(c&&parts.length===list.length&&parts.reduce((a,p)=>a+p.n,0)===c.n) return popOf(c);
+  }
+  if(ST.pop!=='all'){
+    if(list.length===1) return popOf(D.slices['dept:'+list[0].key]);
+    let tot=0, ok=true;
+    list.forEach(d=>{const p=D.slices['dept:'+d.key]; const r=p&&p.roles&&p.roles[ST.pop]; if(!r||!r.n) ok=false; else tot+=r.n;});
+    if(!ok||tot<5) return {popBlocked:true};
+  }
+  return mergeDepts(list);
+}
 function currentSlice(){
-  if(ST.dept==='*'&&ST.co==='*'&&!D.scope.all&&D.scope.departments.length){
-    return mergeDepts(D.scope.departments.filter(()=>true));
-  }
-  if(ST.dept==='*'&&ST.co!=='*'&&!D.scope.all){
-    return mergeDepts(D.scope.departments.filter(d=>d.company===ST.co));
-  }
+  if(ST.dept==='*'&&ST.co==='*'&&!D.scope.all&&D.scope.departments.length) return listSlice(D.scope.departments);
+  if(ST.dept==='*'&&ST.co!=='*'&&!D.scope.all) return listSlice(D.scope.departments.filter(d=>d.company===ST.co));
+  if(ST.pop!=='all') return popOf(sliceFor('all',ST.co,ST.dept));
   return sliceFor(ST.pop,ST.co,ST.dept);
 }
 function mergeDepts(list){
@@ -306,7 +327,7 @@ function mergeComments(parts){
 
 /* ---------- benchmarks ---------- */
 function bench(){
-  const s=currentSlice(); if(!s) return {};
+  const s=currentSlice(); if(!s) return {}; if(s.popBlocked) return {s};
   const grp=D.slices['group'];
   let co=null;
   if(ST.dept!=='*'){const d=D.scope.departments.find(x=>x.key===ST.dept); if(d) co=D.slices['company:'+d.company];}
@@ -328,6 +349,10 @@ function dlt(a,b){
 /* ---------- render ---------- */
 function render(){
   const B=bench(); const s=B.s;
+  if(s&&s.popBlocked){
+    $('noteBox').textContent='הפילוח לעובדים / מנהלים לא מוצג להיקף הזה כדי לשמור על דיסקרטיות (פחות מ-5 משיבים, או פילוח שקיים רק ברמת חברה). בחרו "כולם", או את כל המחלקות של החברה.';
+    $('noteBox').classList.remove('hide');
+    $('kpis').innerHTML='';$('tbl').innerHTML='';$('domPies').innerHTML='';$('fillPie').innerHTML='';$('themes').innerHTML='';return}
   if(!s){
     const msg=(D.scope&&D.scope.blocked)?'הדוח אינו מוצג לחשבון זה.':(D.scope&&D.scope.companyOnly?'אין נתונים להצגה.':'אין נתונים להיקף שנבחר, או שיש פחות מ-5 משיבים.');
     $('noteBox').textContent=msg;$('noteBox').classList.remove('hide');
