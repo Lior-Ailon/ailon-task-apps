@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="4.2">
+<meta name="version" content="4.4">
 <title>Puratos · דוח ניסויים — תחום הלחמים v4.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -453,7 +453,7 @@ body.pat-mode .onlyBakery{display:none!important}
     <button class="btn btn-secondary" onclick="window.print()">🖨️ הדפסה</button>
     <button class="btn btn-secondary" onclick="clearForm()">🗑️ נקה</button>
   </div>
-  <div class="footer-note">Puratos Israel · R&D Bakery · דוח ניסויים דיגיטלי v4.3</div>
+  <div class="footer-note">Puratos Israel · R&D Bakery · דוח ניסויים דיגיטלי v4.4</div>
 </div>
 
 <!-- ============ DASHBOARD VIEW ============ -->
@@ -472,8 +472,8 @@ body.pat-mode .onlyBakery{display:none!important}
   </div>
 </div>
 
-<script src="./jszip.min.js?v=4.3"></script>
-<script src="./xlsx-export.js?v=4.3"></script>
+<script src="./jszip.min.js?v=4.4"></script>
+<script src="./xlsx-export.js?v=4.4"></script>
 <script>
 // ===== Constants =====
 const INGREDIENTS=['מים','גלוקוז','דקסטרוזה מונוהידרט','קונספי לי','תמצית ליים','CMC סודיום','אבקת אפור','פוליול','קרופלוס','קמח 90% טחון','קמח 70% טחון','קמח קשה','קמח כוסמין','קמח שיבולת שוער','קמח מלא','קמח רך','Nutralys W','קסנתן גום','שמן פלמה','OVAM 25','GMS 90','SSL3000 Puratos','SC200 ספיר','C-75','P95','Magnasweet','מלטיטול','שמרים טריים','שמרים יבשים','מלח','סוכר','שמן','חמאה','חלב','ביצים','אחר'];
@@ -984,13 +984,43 @@ function collectData(status){
 async function pushToSharepoint(reportId,data){
   try{
     const kind=document.getElementById('excelTemplate')?.value||'bakery';
-    const tpl=await fetch(`./templates/${kind}.xlsx?v=4.3`);
-    if(!tpl.ok)return;
+    const tpl=await fetch(`./templates/${kind}.xlsx?v=4.4`);
+    if(!tpl.ok) return {ok:false,error:'תבנית האקסל לא נמצאה'};
     const blob=await BakeryXlsxExporter.build(await tpl.arrayBuffer(),data,kind);
     const b64=await new Promise(done=>{const fr=new FileReader();fr.onload=()=>done(fr.result.split(',')[1]);fr.readAsDataURL(blob);});
-    fetch(API_BASE+'/bakeryReportSync',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({reportId,kind,xlsxBase64:b64,photos:data.photos||[],report:data})}).catch(()=>{});
-  }catch(e){/* סנכרון שקט ברקע */}
+    const q=await fetch(API_BASE+'/bakeryReportSync',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({reportId,kind,xlsxBase64:b64,photos:data.photos||[],report:data})});
+    const qj=await q.json().catch(()=>({}));
+    if(!qj||!qj.success) return {ok:false,error:(qj&&qj.error)||'יצירת קובץ האקסל נכשלה'};
+    const s=await fetch(API_BASE+'/bakerySharepointSync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const sj=await s.json().catch(()=>({}));
+    const hit=(sj.results||[]).find(x=>x.ok);
+    if(hit) return {ok:true,folder:hit.folder,file:hit.file,webUrl:hit.webUrl||''};
+    const err=(sj.results||[]).map(x=>x.error).filter(Boolean)[0];
+    return {ok:false,error:err||(sj.error||'ההעלאה ל-SharePoint לא הושלמה')};
+  }catch(e){return {ok:false,error:String(e&&e.message||e)};}
+}
+
+// ===== תיקיות יעד ב-SharePoint =====
+let sharepointFolders=null;
+async function loadSharepointFolders(){
+  if(sharepointFolders&&sharepointFolders.length) return sharepointFolders;
+  try{
+    const res=await fetch(API_BASE+'/bakeryReportFolders');
+    const j=await res.json();
+    if(j&&j.success&&Array.isArray(j.folders)&&j.folders.length) sharepointFolders=j.folders.map(f=>f.name);
+  }catch(e){}
+  if(!sharepointFolders||!sharepointFolders.length) sharepointFolders=['Bakery','Patisserie'];
+  return sharepointFolders;
+}
+async function fillFolderSelect(sel,selected){
+  if(!sel) return;
+  const folders=await loadSharepointFolders();
+  const auto=sel.id==='targetFolder';
+  sel.innerHTML=(auto?'<option value="">אוטומטי — לפי סוג הטופס</option>':'')
+    +folders.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('');
+  if(selected&&folders.includes(selected)) sel.value=selected;
+  else if(selected&&auto){sel.value='';}
 }
 
 function syncFolderToTemplate(){
@@ -1008,19 +1038,33 @@ function submitReport(){
   if(!val('expPurpose').trim())missing.push('מטרת הניסוי');
   if(!val('conclusions').trim())missing.push('מסקנות');
   if(missing.length){alert('לפני הגשת הדו"ח הסופי יש למלא את שדות החובה:\n\n• '+missing.join('\n• '));return;}
-  doSave('submitted','הדו"ח הוגש ✓');
+  doSave('submitted','הדו"ח הוגש ✓',{push:true});
 }
-function saveAsReport(){
+async function saveAsReport(){
   const current=val('projectName')||'';
-  const name=prompt('שמירה בשם — שם הפרויקט לעותק החדש:',current?(current+' — עותק'):'');
-  if(name===null)return;
+  const modal=document.getElementById('saveAsModal');
+  const nameEl=document.getElementById('saveAsName');
+  const folderEl=document.getElementById('saveAsFolder');
+  nameEl.value=current?(current+' — עותק'):'';
+  await fillFolderSelect(folderEl,val('targetFolder')||(document.getElementById('excelTemplate').value==='patisserie'?'Patisserie':'Bakery'));
+  modal.style.display='flex';
+  setTimeout(()=>{nameEl.focus();nameEl.select();},50);
+}
+function closeSaveAs(){document.getElementById('saveAsModal').style.display='none';}
+function confirmSaveAs(){
+  const name=document.getElementById('saveAsName').value;
   if(!name.trim()){alert('נא להזין שם');return;}
+  const folder=document.getElementById('saveAsFolder').value;
   document.getElementById('projectName').value=name.trim();
+  const tf=document.getElementById('targetFolder');
+  if(folder){tf.value=folder;tf.dataset.manual='1';}
   currentReportId=null;
-  doSave('draft','נשמר כעותק חדש ✓');
+  closeSaveAs();
+  doSave('draft','העותק נשמר ✓',{push:true});
 }
 
-function doSave(status,msg){
+function doSave(status,msg,opts){
+  opts=opts||{};
   const ud=document.getElementById('updateDate');
   if(!ud.value || !ud.value.trim()) ud.value=new Date().toLocaleDateString('he-IL');
   ud.readOnly=true;
@@ -1037,13 +1081,27 @@ function doSave(status,msg){
     if(res.success){
       currentReportId=res.id;
       lockApprovedFields();
-      pushToSharepoint(res.id,data);
       updateStatusBadge(status);
-      m.textContent=msg;m.classList.add('show');
-      setTimeout(()=>m.classList.remove('show'),3000);
+      if(opts.push){
+        m.textContent='שומר ב-SharePoint...';m.classList.add('show');
+        pushToSharepoint(res.id,data).then(r=>{
+          if(r.ok){
+            m.innerHTML=(msg||'נשמר ✓')+'<br>☁️ SharePoint · '+esc(r.folder)+'/'+esc(r.file);
+            m.classList.add('show');
+            setTimeout(()=>m.classList.remove('show'),8000);
+          }else{
+            m.innerHTML=(msg||'נשמר מקומית ✓')+'<br>⚠️ SharePoint: '+esc(r.error);
+            m.classList.add('show');
+            setTimeout(()=>m.classList.remove('show'),9000);
+          }
+        });
+      }else{
+        m.textContent=msg;m.classList.add('show');
+        setTimeout(()=>m.classList.remove('show'),3000);
+      }
     }else{
-      m.textContent='✗ שגיאה בשמירה';m.classList.add('show');
-      setTimeout(()=>m.classList.remove('show'),3000);
+      m.textContent='✗ שגיאה בשמירה'+(res.error?' · '+res.error:'');m.classList.add('show');
+      setTimeout(()=>m.classList.remove('show'),4000);
     }
   })
   .catch(()=>{
@@ -1067,7 +1125,7 @@ async function exportExcel(){
   status.textContent='מכין את הקובץ...';
   try{
     const report=collectData('draft'); // Export must not submit or modify the report.
-    const response=await fetch(`./templates/${kind}.xlsx?v=4.3`);
+    const response=await fetch(`./templates/${kind}.xlsx?v=4.4`);
     if(!response.ok)throw new Error('לא ניתן לטעון את תבנית Excel');
     const blob=await BakeryXlsxExporter.build(await response.arrayBuffer(),report,kind);
     const link=document.createElement('a');
@@ -1126,7 +1184,8 @@ async function renderDashboard(){
   // Group by project if no filter
   const list=document.getElementById('dashList');
   if(filtered.length===0){
-    list.innerHTML='<div style="text-align:center;color:var(--gray-400);padding:40px">אין דוחות שמורים</div>';
+    list.innerHTML='<div style="text-align:center;color:var(--gray-400);padding:40px">'
+      +(draftsOnly?'אין טיוטות שמורות — טיוטה נשמרת בלחיצה על "שמור טיוטה"':'אין דוחות שמורים')+'</div>';
     return;
   }
   
@@ -1137,14 +1196,18 @@ async function renderDashboard(){
     const status=r.status||r.data?.status||'';
     const tags=(r.tags||r.data?.tags||'').split(',').filter(Boolean);
     const id=r.id;
+    const upd=r.updated_date||'';
+    const updStr=upd?new Date(upd).toLocaleDateString('he-IL'):'';
     return `<div class="report-item" onclick="loadReport('${id}')">
       <div class="ri-top">
         <span class="ri-title">${esc(name)}</span>
         <span class="status-badge ${status==='submitted'?'status-submitted':'status-draft'}">${status==='submitted'?'הוגש':'טיוטה'}</span>
+        <button class="ri-del" title="מחיקת הדוח" onclick="event.stopPropagation();deleteReport('${id}','${esc(name).replace(/'/g,'')}')">✕</button>
       </div>
       <div class="ri-meta">
         ${researcher?'<span>👤 '+esc(researcher)+'</span>':''}
         ${date?'<span>📅 '+esc(date)+'</span>':''}
+        ${updStr?'<span>✏️ עודכן '+updStr+'</span>':''}
         <span>🆔 '+id.substring(0,8)+'</span>
       </div>
       ${tags.length?'<div class="ri-tags">'+tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>':''}
@@ -1159,6 +1222,23 @@ async function renderDashboard(){
     const n=r.project_name||r.data?.project_name||'';
     return '<option value="'+r.id+'">'+esc(n)+'</option>';
   }).join('');
+}
+
+async function deleteReport(id,name){
+  if(!confirm('למחוק את הדוח'+(name?' "'+name+'"':'')+'? הפעולה אינה הפיכה.\n(העותק ב-SharePoint לא יימחק)')){
+    return;
+  }
+  try{
+    const res=await fetch(API_BASE+'/saveBakeryReport',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    const j=await res.json();
+    if(j.success){
+      if(currentReportId===id){currentReportId=null;}
+      showMsg('הדוח נמחק','2000');
+      await renderDashboard();
+    }else{
+      alert('המחיקה נכשלה'+(j.error?' · '+j.error:''));
+    }
+  }catch(e){alert('המחיקה נכשלה · שגיאת רשת');}
 }
 
 async function loadReport(id){
@@ -1210,7 +1290,8 @@ async function loadReport(id){
     if(Array.isArray(fc.expNumbers)&&fc.expNumbers.length===6)expNumbers=fc.expNumbers;
     const tfEl=document.getElementById('targetFolder');
     const tfVal=(r.target_folder||r.data?.target_folder||'').trim();
-    tfEl.value=['Bakery','Patisserie'].includes(tfVal)?tfVal:'';
+    if(tfVal){ if(![...tfEl.options].some(o=>o.value===tfVal)){tfEl.insertAdjacentHTML('beforeend','<option value="'+esc(tfVal)+'">'+esc(tfVal)+'</option>');} tfEl.value=tfVal; tfEl.dataset.manual='1'; }
+    else { tfEl.value=''; tfEl.dataset.manual='0'; }
     document.getElementById('ovenType').value=fc.ovenType||'';
     document.getElementById('bakingProgram').value=fc.bakingProgram||'';
     document.getElementById('steam').value=fc.steam||'';
@@ -1322,10 +1403,41 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
     sel.addEventListener('change',()=>{ sel.dataset.manual = sel.value ? '1' : '0'; });
     tpl.addEventListener('change',()=>{ sel.dataset.manual='0'; if(typeof syncFolderToTemplate==='function') syncFolderToTemplate(); });
     if(!sel.value && typeof syncFolderToTemplate==='function') syncFolderToTemplate();
+    if(typeof fillFolderSelect==='function'){ fillFolderSelect(sel, sel.value||'').then(()=>{ if(!sel.dataset.manual||sel.dataset.manual==='0'){ syncFolderToTemplate(); } }); }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
+
+<!-- ===== שמירה בשם — שם + תיקיית יעד ===== -->
+<div id="saveAsModal" class="modal-backdrop" style="display:none">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="saveAsTitle">
+    <h3 id="saveAsTitle">📋 שמירה בשם — עותק חדש</h3>
+    <p class="modal-hint">העותק יישמר כטיוטה חדשה, ויועלה ל-SharePoint בתיקייה שתבחרו.</p>
+    <label for="saveAsName">שם הדוח</label>
+    <input id="saveAsName" type="text" placeholder="לדוגמה: המבורגר סופטר 140 — עותק">
+    <label for="saveAsFolder">תיקיית יעד ב-SharePoint (R&amp;D)</label>
+    <select id="saveAsFolder" aria-label="תיקיית יעד ב-SharePoint"></select>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeSaveAs()">ביטול</button>
+      <button class="btn btn-green" onclick="confirmSaveAs()">שמור עותק</button>
+    </div>
+  </div>
+</div>
+<style>
+.modal-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.45);align-items:center;justify-content:center;z-index:9998;padding:16px}
+.modal-card{background:#fff;border-radius:16px;padding:22px 22px 18px;width:100%;max-width:430px;box-shadow:0 20px 60px rgba(0,0,0,.25);direction:rtl;font-family:Heebo,sans-serif}
+.modal-card h3{margin:0 0 6px;font-size:17px;color:#111827}
+.modal-hint{margin:0 0 14px;font-size:13px;color:#6b7280;line-height:1.5}
+.modal-card label{display:block;font-size:13px;font-weight:600;color:#374151;margin:12px 0 6px}
+.modal-card input,.modal-card select{width:100%;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:10px;font-family:inherit;font-size:14px;box-sizing:border-box}
+.modal-card input:focus,.modal-card select:focus{outline:none;border-color:#CC092F}
+.modal-actions{display:flex;gap:10px;justify-content:flex-start;margin-top:20px}
+.ri-del{margin-inline-start:auto;background:#fff;border:1px solid #e5e7eb;color:#9ca3af;border-radius:8px;width:26px;height:26px;line-height:1;cursor:pointer;font-size:13px}
+.ri-del:hover{border-color:#CC092F;color:#CC092F}
+#successMsg{max-width:88vw}
+</style>
+
 <script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>
