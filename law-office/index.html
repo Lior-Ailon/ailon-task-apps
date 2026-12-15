@@ -85,6 +85,25 @@ a{color:inherit}
 .att-row .t b{font-weight:600;color:var(--ink)}
 .att-row .when2{font-size:12.5px;color:var(--brick);white-space:nowrap;font-weight:600}
 
+/* ---------- roles ---------- */
+.rolebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 22px;padding:12px 15px;background:var(--card);border:1px solid var(--rule);border-radius:2px}
+.rolebar .lbl{font-size:12px;color:var(--faint);letter-spacing:.04em}
+.rolebar .seg{display:flex;gap:4px;flex-wrap:wrap}
+.rolebar button{font-family:inherit;font-size:13px;padding:6px 13px;border:1px solid var(--rule-2);background:#fff;color:var(--ink-2);border-radius:20px;cursor:pointer;transition:.15s}
+.rolebar button:hover{border-color:var(--wine)}
+.rolebar button.on{background:var(--ink);border-color:var(--ink);color:#FBF9F4}
+.mine{margin-bottom:24px}
+.mine .h{font-family:'Frank Ruhl Libre',serif;font-size:15px;font-weight:700;margin-bottom:9px;color:var(--ink)}
+.mine ul{list-style:none}
+.mine li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+.mine li:last-child{border-bottom:none}
+.mine li .d{color:var(--faint);font-size:12.5px;white-space:nowrap}
+.load{height:4px;background:var(--rule);border-radius:3px;overflow:hidden;width:90px}
+.load i{display:block;height:100%;background:var(--wine)}
+.trow{display:grid;grid-template-columns:1fr auto auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.trow .nm{font-family:'Frank Ruhl Libre',serif;font-weight:700}
+.trow .rl{font-size:12px;color:var(--faint)}
+@media(max-width:600px){.trow{grid-template-columns:1fr auto;row-gap:6px}}
 /* ---------- inbox + court feed ---------- */
 .pane-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .pane-head .h{font-family:'Frank Ruhl Libre',serif;font-size:19px;font-weight:700}
@@ -274,12 +293,20 @@ a{color:inherit}
     <div id="attList"></div>
   </section>
 
+  <div class="rolebar">
+    <span class="lbl">אני רואה את המערכת בתור</span>
+    <div class="seg" id="roleSeg"></div>
+  </div>
+
+  <div class="mine" id="mine"></div>
+
   <nav class="tabs">
-    <button class="tab on" data-tab="cases" onclick="switchTab('cases')">תיקים <span class="c" id="cCases">0</span></button>
-    <button class="tab" data-tab="agenda" onclick="switchTab('agenda')">יומן ומועדים <span class="c" id="cEvents">0</span></button>
-    <button class="tab" data-tab="wa" onclick="switchTab('wa')">פניות וואטסאפ <span class="c" id="cWa">0</span></button>
-    <button class="tab" data-tab="court" onclick="switchTab('court')">נט המשפט <span class="c" id="cCourt">0</span></button>
-    <button class="tab" data-tab="docs" onclick="switchTab('docs')">מסמכים ו־PDF</button>
+    <button class="tab on" data-tab="cases" data-roles="mgmt,lawyer,office,intern" onclick="switchTab('cases')">תיקים <span class="c" id="cCases">0</span></button>
+    <button class="tab" data-roles="mgmt,lawyer,office,intern" data-tab="agenda" onclick="switchTab('agenda')">יומן ומועדים <span class="c" id="cEvents">0</span></button>
+    <button class="tab" data-roles="mgmt,office,lawyer" data-tab="wa" onclick="switchTab('wa')">פניות וואטסאפ <span class="c" id="cWa">0</span></button>
+    <button class="tab" data-roles="mgmt,lawyer,intern" data-tab="court" onclick="switchTab('court')">נט המשפט <span class="c" id="cCourt">0</span></button>
+    <button class="tab" data-roles="mgmt,lawyer,intern,office" data-tab="docs" onclick="switchTab('docs')">מסמכים ו־PDF</button>
+    <button class="tab" data-tab="team" data-roles="mgmt" onclick="switchTab('team')">צוות ועומסים</button>
   </nav>
 
   <section id="view-cases">
@@ -320,6 +347,14 @@ a{color:inherit}
     <div id="pdftools"></div>
   </section>
 
+  <section id="view-team" style="display:none">
+    <div class="pane-head">
+      <div class="h">הצוות ועומס העבודה</div>
+      <div class="m">כמה תיקים פתוחים, כמה משימות ממתינות, ומי בגבול היכולת</div>
+    </div>
+    <div id="teamList"></div>
+  </section>
+
   <section id="view-court" style="display:none">
     <div class="pane-head">
       <div class="h">החלטות שהתקבלו בנט המשפט</div>
@@ -355,7 +390,7 @@ a{color:inherit}
 </div>
 
 <script>
-const KEY='lishka_demo_v4';
+const KEY='lishka_demo_v5';
 const today=new Date(); today.setHours(0,0,0,0);
 const fmt=new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'numeric',year:'numeric'});
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -433,7 +468,21 @@ function seed(){
     {n:'מספור נספחים',d:'מסמן כל נספח בגוף הכתב ומייצר תוכן עניינים עם טווחי עמודים.'},
     {n:'חתימה דיגיטלית',d:'חתימה על המסמך ועל כל נספח, עם חותמת זמן.'},
     {n:'חיפוש והדגשה',d:'מאתר מונחים בכל החבילה ומדגיש לפני הגשה.'}
-  ]};
+  ],
+  team:[
+    {n:'עו״ד רפי ישראלי',rl:'שותף מנהל',cases:14,tasks:3,load:82},
+    {n:'עו״ד מיכל שרון',rl:'שותפה',cases:11,tasks:5,load:74},
+    {n:'עו״ד יובל לוי',rl:'עורך דין',cases:9,tasks:2,load:61},
+    {n:'שקד אבידן',rl:'מנהלת משרד',cases:0,tasks:6,load:55},
+    {n:'נועה ברק',rl:'מתמחה',cases:4,tasks:7,load:48},
+    {n:'איתי גולן',rl:'מתמחה',cases:3,tasks:5,load:40}
+  ],
+  mine:{
+    mgmt:[{t:'לאשר חבילת הגשה — אזרחי 45832-09-26',d:'ממתין לך'},{t:'עו״ד שרון ב־74% עומס, לשקול חלוקה מחדש',d:'היום'},{t:'3 החלטות נט המשפט שלא נקראו',d:'דחוף'}],
+    lawyer:[{t:'דיון הוכחות — אזרחי 45832-09-26',d:'בעוד 3 ימים'},{t:'תגובה להודעת צד ג׳',d:'בעוד 6 ימים'},{t:'החלטה חדשה בנט המשפט — לקרוא',d:'היום'}],
+    office:[{t:'5 פניות וואטסאפ ממתינות לניתוב',d:'דחוף'},{t:'לתאם הגעה לדיון בשלום תל אביב',d:'מחר'},{t:'חשבונית נובמבר — פלסטיק הגליל',d:'טופל'}],
+    intern:[{t:'לעבור על פרוטוקול דיון קדם משפט (14 עמ׳)',d:'היום'},{t:'להכין נספחים לחבילת ההגשה',d:'מחר'},{t:'תזכיר משפטי — התיישנות במקרקעין',d:'ממתין לבדיקת עו״ד'}]
+  }};
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cases)return d}catch(e){}const s=seed();localStorage.setItem(KEY,JSON.stringify(s));return s}
 function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
@@ -446,11 +495,12 @@ function allEvents(){const out=[];DB.cases.forEach(c=>(c.events||[]).forEach(e=>
 
 function switchTab(t){
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
-  ['cases','agenda','wa','court','docs'].forEach(v=>{const el=document.getElementById('view-'+v);if(el)el.style.display=(v===t)?'':'none'});
+  ['cases','agenda','wa','court','docs','team'].forEach(v=>{const el=document.getElementById('view-'+v);if(el)el.style.display=(v===t)?'':'none'});
   if(t==='agenda')renderAgenda();
   if(t==='wa')renderWa();
   if(t==='court')renderCourt();
   if(t==='docs')renderDocs();
+  if(t==='team')renderTeam();
 }
 
 function renderWa(){
@@ -504,6 +554,40 @@ function renderCourt(){
       </div>
     </article>`).join('');
   document.getElementById('cCourt').textContent=items.filter(c=>c.status==='חדש').length;
+}
+
+const ROLES=[{k:'mgmt',n:'הנהלה'},{k:'lawyer',n:'עורך דין'},{k:'office',n:'מזכירות'},{k:'intern',n:'מתמחה'}];
+let ROLE=localStorage.getItem('lishka_role')||'mgmt';
+
+function renderRoles(){
+  const seg=document.getElementById('roleSeg');
+  seg.innerHTML=ROLES.map(r=>`<button class="${r.k===ROLE?'on':''}" onclick="setRole('${r.k}')">${r.n}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>{
+    const allow=(b.dataset.roles||'').split(',');
+    b.style.display=allow.includes(ROLE)?'':'none';
+  });
+  const active=document.querySelector('.tab.on');
+  if(active&&active.style.display==='none'){
+    const first=[...document.querySelectorAll('.tab')].find(b=>b.style.display!=='none');
+    if(first)switchTab(first.dataset.tab);
+  }
+  const items=(DB.mine&&DB.mine[ROLE])||[];
+  const h={mgmt:'מה מחכה להנהלה',lawyer:'היום שלי',office:'מה על השולחן שלי',intern:'המשימות שלי'}[ROLE];
+  document.getElementById('mine').innerHTML=items.length?
+    `<div class="h">${h}</div><ul>${items.map(i=>`<li><span>${i.t}</span><span class="d">${i.d}</span></li>`).join('')}</ul>`:'';
+}
+
+function setRole(r){ROLE=r;localStorage.setItem('lishka_role',r);renderRoles();}
+
+function renderTeam(){
+  const t=(DB.team||[]);
+  document.getElementById('teamList').innerHTML=t.map(p=>`
+    <div class="trow">
+      <div><div class="nm">${p.n}</div><div class="rl">${p.rl}</div></div>
+      <div style="font-size:13px;color:var(--muted)">${p.cases?p.cases+' תיקים':'—'}</div>
+      <div style="font-size:13px;color:var(--muted)">${p.tasks} משימות</div>
+      <div style="display:flex;align-items:center;gap:8px"><span class="load"><i style="width:${p.load}%"></i></span><span style="font-size:12px;color:var(--faint)">${p.load}%</span></div>
+    </div>`).join('');
 }
 
 function renderDocs(){
@@ -675,6 +759,7 @@ function createEvent(caseId){
   save(DB);render();openCase(caseId);
 }
 
+renderRoles();
 render();
 </script>
 <script>
