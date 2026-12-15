@@ -1,10 +1,10 @@
 {
-  "name": "הועבר לכתובת חדשה",
-  "short_name": "הועבר לכתובת",
+  "name": "מערכת ניהול ספריות — דקל מחשבים",
+  "short_name": "ספריות דקל",
   "lang": "he",
   "dir": "rtl",
-  "start_url": "./",
-  "scope": ".",
+  "start_url": "https://infoscreen.co.il/dekel-library/",
+  "scope": "https://infoscreen.co.il/dekel-library/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#f0fdfa",
@@ -28,5 +28,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "ניהול ספריות ולובים — הועבר ל-Info Screen"
 }

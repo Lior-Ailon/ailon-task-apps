@@ -14,25 +14,40 @@ const SCHED_DAYS = [
   { key:'sunday', label:'יום א׳' }, { key:'weekdays', label:'ימים ב׳-ד׳' }, { key:'thursday', label:'יום ה׳' }, { key:'friday', label:'יום ו׳' }
 ];
 
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2600); }
-const esc = s => (s||'').toString().replace(/"/g,'&quot;');
+let TOAST_T = null;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block';
+  clearTimeout(TOAST_T); TOAST_T = setTimeout(()=>{ t.style.display='none'; },2600); }
+const esc = s => (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 
+function timeoutSignal(ms){
+  return (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(ms) : undefined;
+}
 async function api(action, data={}) {
-  const r = await fetch(API, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ action, session_token: TOKEN, ...data })
-  });
+  let r;
+  try {
+    r = await fetch(API, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action, session_token: TOKEN, ...data }), signal: timeoutSignal(20000)
+    });
+  } catch(e) {
+    return { success:false, message:'אין חיבור לשרת — בדוק את האינטרנט ונסה שוב' };
+  }
   const j = await r.json().catch(()=>({success:false,message:'שגיאת רשת'}));
   if (!j.success && j.message === 'Invalid session') { doLogout(true); }
   return j;
 }
 
 /* ---------- התחברות ---------- */
+let LOGGING_IN = false;
 async function doLogin() {
+  if (LOGGING_IN) return;
   const username = $('#l_user').value.trim(), password = $('#l_pass').value;
   if (!username || !password) return toast('נא למלא שם משתמש וסיסמה');
-  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ action:'login', username, password }) }).then(r=>r.json());
+  LOGGING_IN = true;
+  const btn = $('#loginBtn'); if (btn) { btn.disabled = true; btn.textContent = 'מתחבר...'; }
+  const r = await api('login', { username, password });
+  LOGGING_IN = false;
+  if (btn) { btn.disabled = false; btn.textContent = 'כניסה'; }
   if (!r.success) return toast(r.message || 'שגיאת התחברות');
   TOKEN = r.token; USER = r.user;
   localStorage.setItem('sb_token', TOKEN);
@@ -60,7 +75,8 @@ async function enterPortal() {
   $('#portal').classList.remove('hidden');
   $('#hello').textContent = 'שלום ' + (USER.display_name || USER.username);
   const r = await api('list_schools');
-  SCHOOLS = r.data || [];
+  if (!r.success) { toast(r.message || 'לא הצלחתי לטעון את רשימת בתי הספר'); SCHOOLS = []; }
+  else SCHOOLS = r.data || [];
   if (USER.role === 'admin' && SCHOOLS.length) { renderList(); }
   else if (SCHOOLS.length) { openEditor(SCHOOLS[0].id); }
   else { renderList(); }
@@ -75,11 +91,12 @@ function renderList() {
       <div class="c-actions">
         <span class="badge ${s.status}">${{trial:'ניסיון',active:'פעיל',paused:'מושהה'}[s.status]||s.status}</span>
         <button class="btn-sec" onclick="openEditor('${s.id}')">ניהול</button>
-        ${USER.role==='admin'?`<button class="btn-danger" onclick="delSchool('${s.id}','${esc(s.name)}')">מחיקה</button>`:''}
+        ${USER.role==='admin'?`<button class="btn-danger" onclick="delSchool('${s.id}')">מחיקה</button>`:''}
       </div>
     </div>`).join('') || '<p class="hint">עדיין אין בתי ספר.</p>';
 }
-async function delSchool(id, name) {
+async function delSchool(id) {
+  const s = SCHOOLS.find(x=>x.id===id); const name = s ? s.name : 'בית הספר';
   if (!confirm('למחוק את "' + name + '" לגמרי? כל ההודעות, האירועים והמדיה שלו יימחקו.')) return;
   const r = await api('delete_school', { school_id: id });
   if (!r.success) return toast(r.message);
@@ -88,12 +105,27 @@ async function delSchool(id, name) {
 
 /* ---------- בית ספר חדש ---------- */
 function openNewSchool() {
-  const name = prompt('שם בית הספר:');
-  if (!name) return;
-  const code = prompt('קוד קצר באנגלית (למשל: neot-ashkelon):', '').trim();
-  if (!code) return;
-  const city = prompt('עיר (אופציונלי):', '') || '';
-  createSchoolNow(name, code, city);
+  $('#ns_name').value=''; $('#ns_code').value=''; $('#ns_city').value='';
+  $('#ns_err').style.display='none';
+  $('#nsModal').style.display='flex';
+  setTimeout(()=>$('#ns_name').focus(),50);
+}
+function closeNewSchool(){ $('#nsModal').style.display='none'; }
+function nsError(msg){ const e=$('#ns_err'); e.textContent=msg; e.style.display='block'; }
+async function createSchoolFromModal() {
+  const name = $('#ns_name').value.trim();
+  const code = $('#ns_code').value.trim().toLowerCase().replace(/\s+/g,'-');
+  const city = $('#ns_city').value.trim();
+  if (!name) return nsError('צריך שם בית ספר');
+  if (!/^[a-z0-9-]{2,30}$/.test(code)) return nsError('קוד באנגלית קטנה, 2-30 תווים, בלי רווחים (למשל neve-sharet)');
+  const btn = $('#nsCreate'); btn.disabled = true; btn.textContent = 'יוצר...';
+  const r = await api('create_school', { name, code, city, status:'trial', settings: defaultSettings() });
+  btn.disabled = false; btn.textContent = 'צור בית ספר';
+  if (!r.success) return nsError(r.message || 'לא הצלחתי ליצור את בית הספר');
+  closeNewSchool();
+  toast('בית הספר נוצר');
+  await enterPortal();
+  openEditor(r.data.id);
 }
 async function createSchoolNow(name, code, city) {
   const r = await api('create_school', { name, code, city, status:'trial', settings: defaultSettings() });
@@ -128,7 +160,12 @@ async function openEditor(id) {
   $('#schoolListWrap').classList.add('hidden');
   $('#editor').classList.remove('hidden');
   $('#edName').textContent = CUR.name;
-  $('#edUrl').innerHTML = 'מסך התצוגה לטלוויזיה: <b>' + BOARD_URL + CUR.code + '</b> — פתח את הקישור בדפדפן של המסך והשאר פתוח';
+  const boardUrl = BOARD_URL + encodeURIComponent(CUR.code);
+  $('#edUrl').innerHTML = '<div style="margin-bottom:8px">מסך התצוגה לטלוויזיה:</div>' +
+    '<a href="' + esc(boardUrl) + '" target="_blank" rel="noopener" style="word-break:break-all">' + esc(boardUrl) + '</a>' +
+    '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+    '<button class="btn-sec" type="button" onclick="copyBoardUrl()">העתקת קישור</button>' +
+    '<a class="btn-sec" href="' + esc(boardUrl) + '" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">פתיחת המסך</a></div>';
   // פרטים
   $('#i_name').value = CUR.name||''; $('#i_city').value = CUR.city||'';
   $('#i_status').value = CUR.status||'trial'; $('#i_contact').value = CUR.contact_person||'';
@@ -145,11 +182,20 @@ async function openEditor(id) {
   media = allC.filter(c=>c.type==='media');
   const ev = await api('list_events', { school_id: id }); events = ev.data || [];
   renderNotices(); renderEvents(); renderMedia(); renderBirthdays();
-  if (USER.role==='admin') { const u = await api('list_users', { school_id: id }); users = u.data || []; renderUsers(); }
-  else { $('#tab-users').style.display='none'; document.querySelector('#tabs button[data-tab=users]').style.display='none'; }
+  const usersTab = document.querySelector('#tabs button[data-tab=users]');
+  if (USER.role==='admin') {
+    const u = await api('list_users', { school_id: id }); users = u.data || []; renderUsers();
+    $('#tab-users').style.display=''; if (usersTab) usersTab.style.display='';
+  } else { $('#tab-users').style.display='none'; if (usersTab) usersTab.style.display='none'; }
   showTab('info');
 }
 function backToList(){ renderList(); }
+function copyBoardUrl(){
+  const url = BOARD_URL + encodeURIComponent(CUR.code);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(()=>toast('הקישור הועתק'), ()=>window.prompt('העתק את הקישור:', url));
+  } else window.prompt('העתק את הקישור:', url);
+}
 
 function showTab(name) {
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===name));
@@ -164,6 +210,10 @@ async function saveInfo() {
     contact_person: $('#i_contact').value, phone: $('#i_phone').value,
     subscription_type: $('#i_sub').value, notes: $('#i_notes').value });
   if (!r.success) return toast(r.message);
+  CUR.name = $('#i_name').value; CUR.city = $('#i_city').value; CUR.status = $('#i_status').value;
+  $('#edName').textContent = CUR.name;
+  const row = SCHOOLS.find(s=>s.id===CUR.id);
+  if (row) { row.name = CUR.name; row.city = CUR.city; row.status = CUR.status; }
   toast('הפרטים נשמרו');
 }
 
@@ -191,9 +241,11 @@ async function saveBoard() {
     CUR.settings.schedule[el.dataset.sd][+el.dataset.i].time = el.value; });
   document.querySelectorAll('#b_sched .sd-label').forEach(el=>{
     CUR.settings.schedule[el.dataset.sd][+el.dataset.i].label = el.value; });
+  const prevBoard = CUR.settings.board || {};
   const settings = { ...CUR.settings,
     motto: $('#b_motto').value,
-    board: { panel_seconds: 10, pages: Object.keys(PAGE_LABELS) } };
+    board: { panel_seconds: prevBoard.panel_seconds || 10,
+             pages: (prevBoard.pages && prevBoard.pages.length) ? prevBoard.pages : Object.keys(PAGE_LABELS) } };
   const r = await api('save_settings', { school_id: CUR.id, settings });
   if (!r.success) return toast(r.message);
   CUR.settings = settings; toast('הגדרות הלוח נשמרו');
@@ -222,12 +274,15 @@ async function saveNotices() {
   const existing = await api('list_content', { school_id: CUR.id, type:'notice' });
   const keepIds = new Set(notices.map(n=>n.id).filter(Boolean));
   for (const old of (existing.data||[])) if (!keepIds.has(old.id)) await api('delete_content', { id: old.id });
+  let failed = 0;
   for (const n of notices) {
+    if (!n.title && !n.text) continue;
     const r = await api('save_content', { id: n.id, school_id: CUR.id, type:'notice',
       title:n.title, text:n.text, show_from:n.show_from, show_until:n.show_until, status:'active', sort_order: 0 });
+    if (!r.success) failed++;
     if (!n.id && r.success) n.id = r.id;
   }
-  toast('ההודעות נשמרו');
+  toast(failed ? ('נשמר חלקית — ' + failed + ' הודעות לא נשמרו') : 'ההודעות נשמרו');
 }
 
 /* אירועים */
@@ -254,12 +309,15 @@ async function saveEvents() {
   const existing = await api('list_events', { school_id: CUR.id });
   const keepIds = new Set(events.map(e=>e.id).filter(Boolean));
   for (const old of (existing.data||[])) if (!keepIds.has(old.id)) await api('delete_event', { id: old.id });
+  let failed = 0;
   for (const e of events) {
+    if (!e.title) continue;
     const r = await api('save_event', { id: e.id, school_id: CUR.id, title:e.title, description:e.description,
       event_date:e.event_date, event_time:e.event_time, location:e.location, status:'active' });
+    if (!r.success) failed++;
     if (!e.id && r.success) e.id = r.id;
   }
-  toast('האירועים נשמרו');
+  toast(failed ? ('נשמר חלקית — ' + failed + ' אירועים לא נשמרו') : 'האירועים נשמרו');
 }
 
 /* מדיה */
@@ -305,14 +363,15 @@ async function saveMedia() {
   const existing = await api('list_content', { school_id: CUR.id, type:'media' });
   const keepIds = new Set(media.map(m=>m.id).filter(Boolean));
   for (const old of (existing.data||[])) if (!keepIds.has(old.id)) await api('delete_content', { id: old.id });
-  let n = 0;
+  let n = 0, failed = 0;
   for (const m of media) {
     if (!m.media_url) continue;
     const r = await api('save_content', { id: m.id, school_id: CUR.id, type:'media',
       title:m.title, media_url:m.media_url, status:'active', sort_order: n++ });
+    if (!r.success) failed++;
     if (!m.id && r.success) m.id = r.id;
   }
-  toast('המדיה נשמרה');
+  toast(failed ? ('נשמר חלקית — ' + failed + ' פריטי מדיה לא נשמרו') : 'המדיה נשמרה');
 }
 
 /* ימי הולדת */
@@ -332,13 +391,15 @@ async function saveBirthdays() {
   const existing = await api('list_content', { school_id: CUR.id, type:'birthday' });
   const keepIds = new Set(birthdays.map(b=>b.id).filter(Boolean));
   for (const old of (existing.data||[])) if (!keepIds.has(old.id)) await api('delete_content', { id: old.id });
+  let failed = 0;
   for (const b of birthdays) {
     if (!b.title || !b.event_date) continue;
     const r = await api('save_content', { id: b.id, school_id: CUR.id, type:'birthday',
       title:b.title, event_date:b.event_date, status:'active', sort_order: 0 });
+    if (!r.success) failed++;
     if (!b.id && r.success) b.id = r.id;
   }
-  toast('ימי ההולדת נשמרו');
+  toast(failed ? ('נשמר חלקית — ' + failed + ' ימי הולדת לא נשמרו') : 'ימי ההולדת נשמרו');
 }
 
 /* משתמשים */
@@ -374,6 +435,12 @@ async function delUser(id) {
 }
 
 /* ---------- אתחול ---------- */
+document.addEventListener('keydown', e=>{
+  if (e.key === 'Escape') { closePwModal(); closeNewSchool(); }
+  if (e.key === 'Enter' && !$('#login').classList.contains('hidden') && $('#login').style.display !== 'none') {
+    if (e.target && (e.target.id === 'l_user' || e.target.id === 'l_pass')) { e.preventDefault(); doLogin(); }
+  }
+});
 (async function init(){
   if (TOKEN) { const v = await api('verify'); if (v.success) { USER=v.user; enterPortal(); return; } }
   localStorage.removeItem('sb_token'); TOKEN='';

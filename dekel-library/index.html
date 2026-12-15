@@ -2,23 +2,33 @@
 <html lang="he" dir="rtl" data-ailon-ribbon>
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=https://infoscreen.co.il/dekel-library/">
-<title>הועבר לכתובת חדשה</title>
-<link rel="manifest" href="manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מערכת ניהול ספריות — דקל מחשבים</title>
+<meta name="description" content="מערכת ניהול הספריות של דקל מחשבים עברה לכתובת חדשה ב-Info Screen. הקישור מפנה אוטומטית.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="מערכת ניהול ספריות — דקל מחשבים">
+<meta property="og:description" content="המערכת עברה לכתובת חדשה ב-Info Screen. הקישור מפנה אוטומטית.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta name="theme-color" content="#0d9488">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0d9488">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="הועבר לכתובת">
+<meta name="apple-mobile-web-app-title" content="ספריות דקל">
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
 <script src="../_shared/ailon-design.js?v=1" defer></script>
-</head>
-<body style="font-family:sans-serif;text-align:center;padding:60px;background:#0f172a;color:#fff">
-<h2>המערכת עברה לכתובת חדשה</h2>
-<p>מיד תועברו אוטומטית ל: <a href="https://infoscreen.co.il/dekel-library/" style="color:#5eead4">infoscreen.co.il/dekel-library</a></p>
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});}
+(function(){
+  var t='https://infoscreen.co.il/dekel-library/'+location.search+location.hash;
+  var a=document.getElementById('go'); if(a) a.href=t;
+  location.replace(t);
+})();
 </script>
+<noscript><meta http-equiv="refresh" content="0; url=https://infoscreen.co.il/dekel-library/"></noscript>
+</head>
+<body style="font-family:system-ui,Arial,sans-serif;text-align:center;padding:60px 20px;background:#0f172a;color:#fff">
+<h2 style="margin:0 0 12px">המערכת עברה לכתובת חדשה</h2>
+<p style="opacity:.8;line-height:1.6">מיד תועברו אוטומטית ל: <a id="go" href="https://infoscreen.co.il/dekel-library/" style="color:#5eead4">infoscreen.co.il/dekel-library</a></p>
 </body>
 </html>

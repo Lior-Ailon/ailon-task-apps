@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#0d9488">
 <style>
 :root{
   --teal:#0d9488; --teal-light:#14b8a6; --teal-dark:#0f766e;
@@ -59,13 +60,21 @@ h2{font-size:19px;color:var(--teal-light);margin:30px 0 12px;border-bottom:1px s
 .media-item{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center}
 .media-item img{width:110px;height:64px;object-fit:cover;border-radius:8px;background:#000}
 .media-item video{width:110px;height:64px;object-fit:cover;border-radius:8px;background:#000}
-#pwModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;align-items:center;justify-content:center}
+#pwModal,#nsModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:10;align-items:center;justify-content:center}
+#nsBox{background:var(--navy);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:400px;width:92%}
+#nsBox input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--navy2);color:#fff;font-size:16px;font-family:inherit}
 #pwBox{background:var(--navy);border:1px solid var(--line);border-radius:16px;padding:26px;max-width:360px;width:92%}
 #pwBox input{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--navy2);color:#fff;margin-bottom:10px;direction:ltr}
 a{color:var(--teal-light)}
 </style>
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
 <script src="../_shared/ailon-design.js?v=1" defer></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="ניהול מרכזי של מסכי בתי ספר: הודעות, אירועים, סרטונים, מערכת שעות וימי הולדת — ישירות למסך בבית הספר.">
+<meta property="og:title" content="SB — מערכת לניהול מסכים בבתי ספר">
+<meta property="og:description" content="ניהול מרכזי של מסכי בתי ספר: הודעות, אירועים, סרטונים, מערכת שעות וימי הולדת — ישירות למסך בבית הספר.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
 </head>
 <body>
 
@@ -75,7 +84,7 @@ a{color:var(--teal-light)}
   <p class="desc">ניהול מרכזי של תוכן המסכים בבית הספר — הודעות, אירועים, סרטונים, מערכת שעות וימי הולדת — מכל מקום ובזמן אמת, ישירות למסך בבית הספר.</p>
   <input id="l_user" placeholder="שם משתמש" autocomplete="username">
   <input id="l_pass" type="password" placeholder="סיסמה" autocomplete="current-password">
-  <br><button class="btn-main" onclick="doLogin()">כניסה</button>
+  <br><button class="btn-main" id="loginBtn" onclick="doLogin()">כניסה</button>
 </div>
 
 <div id="portal" class="hidden">
@@ -196,7 +205,20 @@ a{color:var(--teal-light)}
   </div>
 </div>
 
+<div id="nsModal">
+  <div id="nsBox">
+    <h2 style="margin-top:0">בית ספר חדש</h2>
+    <div class="fld"><label for="ns_name">שם בית הספר</label><input id="ns_name" placeholder="בית ספר נווה שרת"></div>
+    <div class="fld"><label for="ns_code">קוד קצר באנגלית</label><input id="ns_code" placeholder="neve-sharet" style="direction:ltr" autocapitalize="off" autocorrect="off"></div>
+    <div class="fld"><label for="ns_city">עיר (אופציונלי)</label><input id="ns_city"></div>
+    <div id="ns_err" class="hint" style="color:#fca5a5;display:none"></div>
+    <button class="btn-main" id="nsCreate" style="width:100%" onclick="createSchoolFromModal()">צור בית ספר</button>
+    <button class="btn-sec" style="width:100%;margin-top:8px" onclick="closeNewSchool()">ביטול</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
-<script src="app.js?v=1.0.1"></script>
+<script src="app.js?v=1.1.0"></script>
+<script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>
