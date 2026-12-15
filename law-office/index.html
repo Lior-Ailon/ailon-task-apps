@@ -19,32 +19,39 @@
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#FBF9F4;
-  --paper-2:#F4F0E7;
+  --paper:#E9EBEE;
+  --paper-2:#DDE0E5;
   --card:#FFFFFF;
-  --ink:#17150F;
-  --ink-2:#3B372F;
-  --muted:#6E6A5F;
-  --faint:#9A9487;
-  --rule:#E3DCCE;
-  --rule-2:#CFC6B4;
-  --wine:#7B2D2D;
-  --wine-soft:#F3E9E7;
-  --gold:#B08D4F;
-  --sage:#4F6B4F;
-  --sage-soft:#EBF0EA;
-  --ochre:#8A6B2F;
-  --ochre-soft:#F7F0DF;
-  --brick:#9B3B2E;
-  --brick-soft:#F8E9E6;
-  --r:3px;
+  --ink:#0B0C0E;
+  --ink-2:#2A2D33;
+  --muted:#5F646C;
+  --faint:#8E939B;
+  --rule:#C6CAD1;
+  --rule-2:#A8AEB7;
+  --silver:#B9BEC6;
+  --silver-hi:#F4F6F8;
+  --wine:#2B2E34;
+  --wine-soft:#EDEFF2;
+  --gold:#8A8F98;
+  --sage:#3F4A42;
+  --sage-soft:#E7EAE7;
+  --ochre:#6B5F45;
+  --ochre-soft:#EFEBE2;
+  --brick:#8C3A2E;
+  --brick-soft:#F2E4E1;
+  --r:2px;
   --max:1020px;
+  --metal:linear-gradient(100deg,#9BA1AA 0%,#F7F9FB 22%,#B7BDC6 46%,#F2F4F7 68%,#9BA1AA 100%);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
 body{
   font-family:'Assistant',system-ui,sans-serif;
-  background:var(--paper);
+  background:
+    radial-gradient(1200px 520px at 78% -8%, #FFFFFF 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(180deg,#F0F2F5 0%,#E4E7EB 42%,#D8DCE2 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
   color:var(--ink);
   font-size:16px;
   line-height:1.55;
@@ -84,6 +91,46 @@ a{color:inherit}
 .att-row .t{color:var(--ink-2)}
 .att-row .t b{font-weight:600;color:var(--ink)}
 .att-row .when2{font-size:12.5px;color:var(--brick);white-space:nowrap;font-weight:600}
+
+/* ---------- login ---------- */
+#login{position:fixed;inset:0;z-index:90;display:grid;grid-template-columns:1fr 1fr;background:var(--paper)}
+#login.off{display:none}
+#login .side{background:#0B0C0E;color:#F2F4F7;padding:54px 48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+#login .side::after{content:'';position:absolute;inset:0;background:radial-gradient(600px 300px at 80% 0%,rgba(255,255,255,.10),transparent 70%);pointer-events:none}
+#login .side .mark{font-family:'Frank Ruhl Libre',serif;font-size:40px;font-weight:700;letter-spacing:-.5px}
+#login .side .mark span{display:block;font-size:13px;letter-spacing:.22em;color:#9BA1AA;font-family:'Assistant',sans-serif;font-weight:600;margin-top:10px}
+#login .side .lines{display:grid;gap:14px;margin:26px 0}
+#login .side .lines div{display:flex;gap:10px;font-size:13.5px;color:#C6CAD1}
+#login .side .lines b{color:#F2F4F7;font-weight:600}
+#login .form{padding:54px 48px;display:flex;flex-direction:column;justify-content:center;max-width:520px}
+#login h2{font-family:'Frank Ruhl Libre',serif;font-size:26px;font-weight:700;margin-bottom:6px}
+#login .sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+#login label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+#login input,#login select{width:100%;padding:12px 13px;border:1px solid var(--rule-2);background:#fff;font-family:'Assistant',sans-serif;font-size:15px;border-radius:var(--r);margin-bottom:16px}
+#login input:focus,#login select:focus{outline:2px solid #0B0C0E;outline-offset:-1px}
+#login .row{display:flex;align-items:center;gap:9px;margin-bottom:20px;font-size:13.5px;color:var(--ink-2)}
+#login .row input{width:16px;height:16px;margin:0}
+#login .go{width:100%;padding:14px;background:#0B0C0E;color:#fff;border:none;font-family:'Assistant',sans-serif;font-size:15px;font-weight:700;border-radius:var(--r);cursor:pointer}
+#login .go:hover{background:#24262B}
+#login .demo{margin-top:12px;width:100%;padding:13px;background:transparent;border:1px solid var(--rule-2);color:var(--ink);font-family:'Assistant',sans-serif;font-size:14.5px;font-weight:600;border-radius:var(--r);cursor:pointer}
+#login .demo:hover{background:#fff}
+#login .foot{margin-top:26px;font-size:12px;color:var(--faint);line-height:1.6}
+@media(max-width:820px){#login{grid-template-columns:1fr}#login .side{padding:30px 26px}#login .side .lines{display:none}#login .form{padding:30px 26px}}
+
+/* ---------- metal rules ---------- */
+.metal{height:2px;background:var(--metal)}
+.footer{max-width:var(--max);margin:0 auto;padding:34px 22px 60px;border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer img{height:44px;width:auto;opacity:.92}
+.footer .who{font-size:12.5px;color:var(--muted);line-height:1.7}
+.footer .who b{display:block;color:var(--ink);font-size:14px;font-family:'Frank Ruhl Libre',serif}
+
+/* ---------- finance ---------- */
+.fin{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.fin .k{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px}
+.fin .k .l{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.fin .k .v{font-family:'Frank Ruhl Libre',serif;font-size:26px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.fin .k .m{font-size:12px;color:var(--faint);margin-top:4px}
+@media(max-width:760px){.fin{grid-template-columns:1fr 1fr}}
 
 /* ---------- roles ---------- */
 .rolebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 22px;padding:12px 15px;background:var(--card);border:1px solid var(--rule);border-radius:2px}
@@ -253,7 +300,39 @@ a{color:inherit}
 }
 </style>
 </head>
+
 <body>
+
+<div id="login">
+  <div class="side">
+    <div class="mark">לשכה<span>AILON TASK · LEGAL DESK</span></div>
+    <div class="lines">
+      <div><b>פניות</b> מנותבות לעורך הדין שמטפל בתיק</div>
+      <div><b>נט המשפט</b> נסרק כל 15 דקות, החלטות מסומנות</div>
+      <div><b>מסמכים</b> חבילת הגשה עם נספחים ותוכן עניינים</div>
+    </div>
+    <div style="font-size:12px;color:#8E939B;letter-spacing:.04em">גישה מאובטחת · הרשאות לפי תפקיד</div>
+  </div>
+  <div class="form">
+    <h2>כניסה למערכת</h2>
+    <div class="sub">בחרו את התפקיד שלכם והתחברו, או צפו בדמו ללא התחברות.</div>
+    <label for="lgRole">תפקיד במשרד</label>
+    <select id="lgRole">
+      <option value="mgmt">הנהלה — שותף מנהל</option>
+      <option value="lawyer">עורך דין</option>
+      <option value="office">מנהלת משרד / מזכירות</option>
+      <option value="intern">מתמחה</option>
+    </select>
+    <label for="lgUser">שם משתמש</label>
+    <input id="lgUser" autocomplete="username" placeholder="name@firm.co.il">
+    <label for="lgPass">סיסמה</label>
+    <input id="lgPass" type="password" autocomplete="current-password" placeholder="********">
+    <div class="row"><input type="checkbox" id="lgDemo" checked><label for="lgDemo" style="margin:0;letter-spacing:0;font-size:13.5px;font-weight:400;color:var(--ink-2)">הצג דמו עם נתוני דוגמה</label></div>
+    <button class="go" onclick="doLogin()">כניסה למערכת</button>
+    <button class="demo" onclick="showDemo()">הצג דמו ללא התחברות</button>
+    <div class="foot">הדמו כולל נתוני משרד לדוגמה בלבד. בגרסת הייצור המערכת מתחברת לנט המשפט, לוואטסאפ העסקי וליומן המשרד.</div>
+  </div>
+</div>
 
 <header class="top">
   <div class="top-in">
@@ -281,6 +360,7 @@ a{color:inherit}
     <div class="when" id="whenBox"></div>
   </div>
 </header>
+<div class="metal"></div>
 
 <div class="demo">
   <p><b>מצב הדגמה</b> הנתונים שלפניך לדוגמה. במשרד אמיתי המערכת מתחברת ליומן הדיונים, לתיקיות המסמכים ולוואטסאפ של המשרד.</p>
@@ -307,6 +387,7 @@ a{color:inherit}
     <button class="tab" data-roles="mgmt,lawyer,intern" data-tab="court" onclick="switchTab('court')">נט המשפט <span class="c" id="cCourt">0</span></button>
     <button class="tab" data-roles="mgmt,lawyer,intern,office" data-tab="docs" onclick="switchTab('docs')">מסמכים ו־PDF</button>
     <button class="tab" data-tab="team" data-roles="mgmt" onclick="switchTab('team')">צוות ועומסים</button>
+    <button class="tab" data-tab="fin" data-roles="mgmt,lawyer" onclick="switchTab('fin')">כספים ושעתון</button>
   </nav>
 
   <section id="view-cases">
@@ -345,6 +426,11 @@ a{color:inherit}
       <div class="m">מה שהיה פעם ארבע תוכנות</div>
     </div>
     <div id="pdftools"></div>
+  </section>
+
+  <section id="view-fin" style="display:none">
+    <div class="fin" id="finKpi"></div>
+    <div class="cases" id="finList"></div>
   </section>
 
   <section id="view-team" style="display:none">
@@ -387,6 +473,11 @@ a{color:inherit}
 
 <div class="ovl" id="ovl" onclick="if(event.target===this)closeSheet()">
   <div class="sheet" id="sheet"></div>
+
+  <div class="footer">
+    <img src="https://base44.app/api/apps/69f63b4536d7a2c6688403df/files/mp/public/69f63b4536d7a2c6688403df/b2faf871c_ailon_official_full.jpg" alt="AILON Task">
+    <div class="who"><b>לשכה · AILON Task</b>Dream it. Plan it. Achieve it.<br>מערכת ניהול למשרדי עורכי דין · דמו להדגמה</div>
+  </div>
 </div>
 
 <script>
@@ -469,6 +560,13 @@ function seed(){
     {n:'חתימה דיגיטלית',d:'חתימה על המסמך ועל כל נספח, עם חותמת זמן.'},
     {n:'חיפוש והדגשה',d:'מאתר מונחים בכל החבילה ומדגיש לפני הגשה.'}
   ],
+  finance:{trust:148320,invoices:86400,open:12,overdue:14200,overdueCount:2,hours:184.5,unbilled:26,rows:[
+    {client:'כהן נדל״ן בע״מ',case:'אזרחי 45832-09-26',amount:'18,400 ₪',st:'נשלחה',kind:'חשבון עסקה'},
+    {client:'בנק לאומי',case:'הוצל״פ 88-26',amount:'9,250 ₪',st:'בפיגור',kind:'יתרת שכר טרחה'},
+    {client:'ד״ר מיכל אברהם',case:'משפחתי 11234-03-26',amount:'6,800 ₪',st:'שולמה',kind:'מקדמה'},
+    {client:'מושבית השרון אגש״ח',case:'אזרחי 77120-02-26',amount:'22,000 ₪',st:'נשלחה',kind:'ריטיינר רבעוני'},
+    {client:'פלסטיק הגליל בע״מ',case:'פש״ר 23456-08-26',amount:'4,950 ₪',st:'בפיגור',kind:'החזר הוצאות'}
+  ]},
   team:[
     {n:'עו״ד רפי ישראלי',rl:'שותף מנהל',cases:14,tasks:3,load:82},
     {n:'עו״ד מיכל שרון',rl:'שותפה',cases:11,tasks:5,load:74},
@@ -495,12 +593,13 @@ function allEvents(){const out=[];DB.cases.forEach(c=>(c.events||[]).forEach(e=>
 
 function switchTab(t){
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
-  ['cases','agenda','wa','court','docs','team'].forEach(v=>{const el=document.getElementById('view-'+v);if(el)el.style.display=(v===t)?'':'none'});
+  ['cases','agenda','wa','court','docs','team','fin'].forEach(v=>{const el=document.getElementById('view-'+v);if(el)el.style.display=(v===t)?'':'none'});
   if(t==='agenda')renderAgenda();
   if(t==='wa')renderWa();
   if(t==='court')renderCourt();
   if(t==='docs')renderDocs();
   if(t==='team')renderTeam();
+  if(t==='fin')renderFin();
 }
 
 function renderWa(){
@@ -578,6 +677,37 @@ function renderRoles(){
 }
 
 function setRole(r){ROLE=r;localStorage.setItem('lishka_role',r);renderRoles();}
+
+function doLogin(){
+  const u=document.getElementById('lgUser').value.trim();
+  const r=document.getElementById('lgRole').value;
+  ROLE=r; localStorage.setItem('lishka_role',r);
+  document.getElementById('login').classList.add('off');
+  if(!u){document.getElementById('lgUser').value='demo@lishka.co.il';}
+  renderRoles(); render();
+}
+function showDemo(){
+  document.getElementById('login').classList.add('off');
+  renderRoles(); render();
+}
+
+function renderFin(){
+  const f=(DB.finance||{trust:0,invoices:0,overdue:0,hours:0,rows:[]});
+  const nis=n=>n.toLocaleString('he-IL')+' ₪';
+  document.getElementById('finKpi').innerHTML=[
+    ['יתרת נאמנות',nis(f.trust),'3 הפקדות החודש'],
+    ['חשבוניות פתוחות',nis(f.invoices),f.open+' חשבוניות'],
+    ['בפיגור',nis(f.overdue),f.overdueCount+' דורשות טיפול'],
+    ['שעות החודש',f.hours+' ש׳',f.unbilled+' ש׳ טרם חויבו']
+  ].map(k=>`<div class="k"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="m">${k[2]}</div></div>`).join('');
+  document.getElementById('finList').innerHTML=(f.rows||[]).map(r=>`
+    <article class="case">
+      <div><div class="n">${r.client}</div><div class="sub">${r.case}</div></div>
+      <div class="nx"><span class="lbl">סכום</span><div class="d">${r.amount}</div></div>
+      <div class="tags"><span class="tag ${r.st==='בפיגור'?'hot':''}">${r.st}</span><span class="tag">${r.kind}</span></div>
+    </article>`).join('');
+}
+renderRoles();
 
 function renderTeam(){
   const t=(DB.team||[]);
