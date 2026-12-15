@@ -1,13 +1,14 @@
 {
-  "name": "AILON LawDesk — ניהול תיקים ומועדים",
-  "short_name": "AILON LawDesk",
-  "lang": "he",
-  "dir": "rtl",
-  "start_url": "./index.html",
+  "name": "לשכה — ניהול משרד עורכי דין",
+  "short_name": "לשכה",
+  "description": "תיקים, מועדים ומסמכים במקום אחד.",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#0d2440",
-  "theme_color": "#0d2440",
+  "background_color": "#FBF9F4",
+  "theme_color": "#FBF9F4",
+  "dir": "rtl",
+  "lang": "he",
   "icons": [
-    { "src": "https://lior-ailon.github.io/ailon-task-apps/law-flyer/img/icon_law.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "img/icon-law.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

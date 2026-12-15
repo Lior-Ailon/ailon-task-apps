@@ -1,339 +1,500 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-ailon-ribbon>
+<html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>AILON LawDesk — ניהול תיקים ומועדים למשרד עורכי דין</title>
-<link rel="manifest" href="manifest.webmanifest?v=20260915d">
-<meta name="theme-color" content="#0d2440">
+<title>לשכה — ניהול משרד עורכי דין</title>
+<meta name="description" content="תיקים, מועדים ומסמכים במקום אחד. ניהול משרד עורכי דין.">
+<link rel="manifest" href="manifest.webmanifest?v=20261215a">
+<meta name="theme-color" content="#FBF9F4">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lior-ailon.github.io/ailon-task-apps/law-office/">
-<meta property="og:title" content="AILON LawDesk — ניהול תיקים ומועדים למשרד עורכי דין">
-<meta property="og:description" content="מערכת ניהול תיקים, יומן מועדי דיונים ותזכורות חכמות — דמו חי.">
-<meta property="og:image" content="https://lior-ailon.github.io/ailon-task-apps/law-flyer/img/og_law.png?v=2">
-<link rel="icon" type="image/png" href="https://lior-ailon.github.io/ailon-task-apps/law-flyer/img/icon_law.png?v=3">
-<link rel="apple-touch-icon" href="https://lior-ailon.github.io/ailon-task-apps/law-flyer/img/icon_law.png?v=3">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<meta property="og:title" content="לשכה — ניהול משרד עורכי דין">
+<meta property="og:description" content="תיקים, מועדים ומסמכים במקום אחד.">
+<link rel="icon" type="image/svg+xml" href="img/icon-law.svg">
+<link rel="apple-touch-icon" href="img/icon-law.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root { --navy:#0d2440; --navy2:#11304f; --teal:#0d9488; --teal2:#14b8a6; --red:#ef4444; --amber:#f59e0b; --green:#10b981; --bg:#f4f7f9; --card:#fff; --text:#1e293b; --sub:#64748b; }
-* { margin:0; padding:0; box-sizing:border-box; }
-body { font-family:'Heebo',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+:root{
+  --paper:#FBF9F4;
+  --paper-2:#F4F0E7;
+  --card:#FFFFFF;
+  --ink:#17150F;
+  --ink-2:#3B372F;
+  --muted:#6E6A5F;
+  --faint:#9A9487;
+  --rule:#E3DCCE;
+  --rule-2:#CFC6B4;
+  --wine:#7B2D2D;
+  --wine-soft:#F3E9E7;
+  --gold:#B08D4F;
+  --sage:#4F6B4F;
+  --sage-soft:#EBF0EA;
+  --ochre:#8A6B2F;
+  --ochre-soft:#F7F0DF;
+  --brick:#9B3B2E;
+  --brick-soft:#F8E9E6;
+  --r:3px;
+  --max:1020px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{
+  font-family:'Assistant',system-ui,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.55;
+  min-height:100vh;
+  background-image:radial-gradient(rgba(23,21,15,.028) 1px, transparent 1px);
+  background-size:4px 4px;
+}
+h1,h2,h3,.serif{font-family:'Frank Ruhl Libre',Georgia,serif;font-weight:700;letter-spacing:-.2px}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit}
 
-/* Header */
-.header { background:linear-gradient(135deg,var(--navy),var(--navy2)); color:#fff; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; box-shadow:0 2px 12px rgba(13,36,64,.25); }
-.brand { display:flex; align-items:center; gap:12px; }
-.brand img { width:42px; height:42px; }
-.brand .t1 { font-size:19px; font-weight:900; }
-.brand .t1 span { color:var(--teal2); }
-.brand .t2 { font-size:12px; opacity:.7; font-weight:300; }
-.today { font-size:13px; background:rgba(255,255,255,.1); padding:6px 14px; border-radius:100px; font-weight:600; }
+/* ---------- header ---------- */
+.top{border-bottom:1px solid var(--rule);background:rgba(251,249,244,.92);backdrop-filter:blur(6px);position:sticky;top:0;z-index:50}
+.top-in{max-width:var(--max);margin:0 auto;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand .mark{width:38px;height:38px;flex:none;color:var(--ink)}
+.brand .mark svg{width:100%;height:100%;display:block}
+.brand h1{font-size:27px;line-height:1;letter-spacing:-.5px}
+.brand .kicker{font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;color:var(--faint);margin-top:5px;font-family:'Assistant',sans-serif;font-weight:600}
+.top .when{font-size:13px;color:var(--muted);text-align:left;line-height:1.35}
+.top .when b{display:block;font-weight:600;color:var(--ink-2)}
 
-.demo-ribbon { background:linear-gradient(90deg,#f59e0b,#fbbf24); color:#451a03; text-align:center; font-size:12.5px; font-weight:600; padding:5px; }
+/* ---------- demo note ---------- */
+.demo{max-width:var(--max);margin:0 auto;padding:0 22px}
+.demo p{font-size:12.5px;color:var(--muted);padding:11px 0;border-bottom:1px solid var(--rule);display:flex;gap:8px;align-items:baseline}
+.demo p b{color:var(--wine);font-weight:600;white-space:nowrap}
 
-.container { max-width:980px; margin:0 auto; padding:20px 16px 90px; }
+/* ---------- layout ---------- */
+.wrap{max-width:var(--max);margin:0 auto;padding:30px 22px 100px}
 
-/* Alert strip */
-.alert-strip { background:#fff; border:1px solid #fee2e2; border-right:4px solid var(--red); border-radius:14px; padding:14px 18px; margin-bottom:20px; display:none; }
-.alert-strip.show { display:block; }
-.alert-strip .h { display:flex; align-items:center; gap:8px; font-weight:800; color:#b91c1c; font-size:15px; margin-bottom:8px; }
-.alert-item { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px dashed #fecaca; font-size:13.5px; color:var(--text); }
-.alert-item:first-of-type { border-top:none; }
-.alert-item .case-link { color:#b91c1c; font-weight:700; cursor:pointer; }
+/* ---------- attention ---------- */
+.attention{border:1px solid var(--rule);border-right:3px solid var(--brick);background:var(--card);padding:18px 20px;margin-bottom:34px;display:none}
+.attention.on{display:block}
+.attention h2{font-size:15px;color:var(--brick);margin-bottom:10px;font-family:'Assistant',sans-serif;font-weight:700;letter-spacing:.2px}
+.att-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-top:1px solid var(--rule);font-size:14px}
+.att-row:first-of-type{border-top:none}
+.att-row .t{color:var(--ink-2)}
+.att-row .t b{font-weight:600;color:var(--ink)}
+.att-row .when2{font-size:12.5px;color:var(--brick);white-space:nowrap;font-weight:600}
 
-/* Tabs */
-.tabs { display:flex; gap:8px; margin-bottom:18px; }
-.tab { flex:1; text-align:center; padding:10px; border-radius:12px; background:#fff; border:1.5px solid #e2e8f0; font-weight:700; font-size:14.5px; cursor:pointer; color:var(--sub); transition:.15s; }
-.tab.active { background:var(--navy); color:#fff; border-color:var(--navy); }
-.tab .cnt { display:inline-block; background:var(--teal2); color:#04211d; border-radius:100px; font-size:11px; padding:1px 8px; margin-right:5px; font-weight:800; }
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--rule);margin-bottom:26px}
+.tab{background:none;border:none;font-family:'Frank Ruhl Libre',serif;font-size:17px;font-weight:500;color:var(--faint);padding:0 0 12px;cursor:pointer;position:relative;transition:color .15s}
+.tab:hover{color:var(--ink-2)}
+.tab.on{color:var(--ink);font-weight:700}
+.tab.on::after{content:'';position:absolute;right:0;left:0;bottom:-1px;height:2px;background:var(--wine)}
+.tab .c{font-family:'Assistant',sans-serif;font-size:11.5px;font-weight:700;color:var(--faint);margin-right:6px}
+.tab.on .c{color:var(--wine)}
 
-/* Cases */
-.search { width:100%; padding:12px 16px; border-radius:12px; border:1.5px solid #e2e8f0; font-family:inherit; font-size:14px; margin-bottom:14px; background:#fff; }
-.search:focus { outline:none; border-color:var(--teal); }
-.case-card { background:var(--card); border-radius:16px; padding:16px 18px; margin-bottom:12px; border:1px solid #e8edf2; cursor:pointer; transition:.15s; box-shadow:0 1px 4px rgba(13,36,64,.05); }
-.case-card:hover { border-color:var(--teal2); transform:translateY(-1px); }
-.cc-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
-.cc-title { font-weight:800; font-size:16px; color:var(--navy); }
-.cc-sub { font-size:13px; color:var(--sub); margin-top:2px; }
-.cc-badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-.badge { font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:100px; }
-.b-lawyer { background:#e0f2fe; color:#075985; }
-.b-status-open { background:#dbeafe; color:#1d4ed8; }
-.b-status-active { background:#d1fae5; color:#065f46; }
-.b-status-closed { background:#e2e8f0; color:#475569; }
-.b-next { background:#fef3c7; color:#92400e; }
-.b-next.urgent { background:#fee2e2; color:#b91c1c; }
+/* ---------- search ---------- */
+.search-wrap{position:relative;margin-bottom:6px}
+.search{width:100%;border:none;border-bottom:1px solid var(--rule);background:transparent;font-family:inherit;font-size:15px;padding:9px 26px 11px 0;color:var(--ink)}
+.search:focus{outline:none;border-bottom-color:var(--ink-2)}
+.search::placeholder{color:var(--faint)}
+.search-wrap svg{position:absolute;right:0;top:11px;width:16px;height:16px;color:var(--faint)}
 
-/* Agenda */
-.agenda-date { display:flex; align-items:center; gap:10px; margin:18px 0 8px; }
-.agenda-date .d { font-weight:900; font-size:15px; color:var(--navy); }
-.agenda-date .line { flex:1; height:2px; background:linear-gradient(90deg,var(--teal2),transparent); }
-.event-card { background:#fff; border-radius:14px; padding:14px 16px; margin-bottom:10px; border-right:4px solid var(--teal); border-top:1px solid #e8edf2; border-bottom:1px solid #e8edf2; border-left:1px solid #e8edf2; display:flex; align-items:center; gap:14px; cursor:pointer; }
-.event-card.urgent { border-right-color:var(--red); }
-.event-card.soon { border-right-color:var(--amber); }
-.ev-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; background:#e6fffa; flex-shrink:0; }
-.event-card.urgent .ev-icon { background:#fee2e2; }
-.event-card.soon .ev-icon { background:#fef3c7; }
-.ev-body { flex:1; }
-.ev-title { font-weight:800; font-size:14.5px; }
-.ev-sub { font-size:12.5px; color:var(--sub); margin-top:1px; }
-.ev-days { font-size:12px; font-weight:800; padding:4px 10px; border-radius:100px; flex-shrink:0; }
-.ev-days.ok { background:#d1fae5; color:#065f46; }
-.ev-days.soon { background:#fef3c7; color:#92400e; }
-.ev-days.urgent { background:#fee2e2; color:#b91c1c; }
-.empty { text-align:center; color:var(--sub); padding:40px 20px; font-size:14px; }
+/* ---------- cases ---------- */
+.cases{margin-top:22px}
+.case{padding:20px 0;border-bottom:1px solid var(--rule);cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:start;transition:background .12s}
+.case:hover{background:rgba(255,255,255,.6)}
+.case .n{font-family:'Frank Ruhl Libre',serif;font-size:18px;font-weight:500;color:var(--ink);letter-spacing:-.2px}
+.case .who{font-size:14px;color:var(--muted);margin-top:3px}
+.case .who i{font-style:normal;color:var(--rule-2);margin:0 7px}
+.case .next{text-align:left;font-size:13.5px;color:var(--ink-2);line-height:1.5;max-width:250px}
+.case .next .lbl{display:block;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--faint);margin-bottom:3px}
+.case .next .days{font-weight:600}
+.case .next .days.urgent{color:var(--brick)}
+.case .next .days.soon{color:var(--ochre)}
+.case .next .days.ok{color:var(--sage)}
+.case .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.tag{font-size:11.5px;padding:3px 9px;border:1px solid var(--rule);color:var(--muted);border-radius:2px;background:var(--card)}
+.tag.lawyer{color:var(--ink-2);border-color:var(--rule-2)}
+.tag.st-active{color:var(--sage);border-color:#CBD8C9;background:var(--sage-soft)}
+.tag.st-open{color:var(--ochre);border-color:#E4D6B4;background:var(--ochre-soft)}
+.tag.st-closed{color:var(--faint)}
+.tag.late{color:var(--brick);border-color:#E8C9C2;background:var(--brick-soft)}
+.empty{text-align:center;color:var(--faint);padding:56px 20px;font-size:14.5px;font-family:'Frank Ruhl Libre',serif}
 
-/* Primary FAB */
-.fab { position:fixed; bottom:22px; left:22px; z-index:60; }
-.fab button { background:linear-gradient(90deg,var(--teal),var(--teal2)); color:#04211d; border:none; font-family:inherit; font-size:16px; font-weight:900; padding:14px 26px; border-radius:100px; cursor:pointer; box-shadow:0 8px 24px rgba(13,148,136,.4); display:flex; align-items:center; gap:8px; }
-.fab button:active { transform:scale(.97); }
+/* ---------- agenda ---------- */
+.day{margin:30px 0 4px;display:flex;align-items:baseline;gap:12px}
+.day .d{font-family:'Frank Ruhl Libre',serif;font-size:15px;font-weight:700;color:var(--ink)}
+.day .ln{flex:1;height:1px;background:var(--rule)}
+.ev{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.ev:hover{background:rgba(255,255,255,.6)}
+.ev .hh{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ev .tt{font-size:15.5px;font-weight:600;color:var(--ink)}
+.ev .ss{font-size:13px;color:var(--muted);margin-top:2px}
+.ev .dd{font-size:12.5px;font-weight:600;white-space:nowrap}
+.ev .dd.urgent{color:var(--brick)}
+.ev .dd.soon{color:var(--ochre)}
+.ev .dd.ok{color:var(--sage)}
 
-/* Modal */
-.overlay { position:fixed; inset:0; background:rgba(13,36,64,.55); z-index:100; display:none; align-items:flex-end; justify-content:center; }
-.overlay.show { display:flex; }
-.sheet { background:#fff; width:100%; max-width:640px; max-height:92vh; overflow-y:auto; border-radius:22px 22px 0 0; padding:22px 20px 30px; }
-.sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-.sheet-head .t { font-weight:900; font-size:19px; color:var(--navy); }
-.x { background:#f1f5f9; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
-.field { margin-bottom:12px; }
-.field label { display:block; font-size:12.5px; font-weight:700; color:var(--sub); margin-bottom:5px; }
-.field input, .field select, .field textarea { width:100%; padding:11px 13px; border:1.5px solid #e2e8f0; border-radius:11px; font-family:inherit; font-size:14.5px; background:#fff; color:var(--text); }
-.field input:focus, .field select:focus, .field textarea:focus { outline:none; border-color:var(--teal); }
-.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.btn-primary { width:100%; background:linear-gradient(90deg,var(--teal),var(--teal2)); color:#04211d; border:none; font-family:inherit; font-size:16px; font-weight:900; padding:14px; border-radius:13px; cursor:pointer; margin-top:6px; }
+/* ---------- note ---------- */
+.note{margin:44px 0 0;padding:22px 24px;border:1px solid var(--rule);background:var(--card);position:relative}
+.note::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.note .h{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);margin-bottom:8px;font-weight:600}
+.note p{font-family:'Frank Ruhl Libre',serif;font-size:17px;line-height:1.7;color:var(--ink-2)}
+.note p span{color:var(--wine)}
 
-/* Case detail */
-.cd-head { background:linear-gradient(135deg,var(--navy),var(--navy2)); border-radius:16px; padding:18px; color:#fff; margin-bottom:14px; }
-.cd-head .num { font-size:21px; font-weight:900; }
-.cd-head .meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
-.cd-head .meta span { background:rgba(255,255,255,.14); font-size:12.5px; padding:4px 12px; border-radius:100px; }
-.sec-title { font-weight:900; font-size:15px; color:var(--navy); margin:16px 0 8px; display:flex; align-items:center; justify-content:space-between; }
-.mini-add { background:#e6fffa; color:#0f766e; border:none; font-family:inherit; font-size:12.5px; font-weight:800; padding:6px 13px; border-radius:100px; cursor:pointer; }
-.item-row { background:#fff; border:1px solid #e8edf2; border-radius:12px; padding:11px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; font-size:13.5px; }
-.item-row .l { font-weight:700; }
-.item-row .r { font-size:12.5px; color:var(--sub); text-align:left; }
-.chip-urg { font-size:11px; font-weight:800; padding:3px 9px; border-radius:100px; margin-right:8px; }
+/* ---------- contact ---------- */
+.contact{margin:44px 0 0;padding:34px 0 0;border-top:1px solid var(--rule-2)}
+.contact h3{font-size:22px;margin-bottom:8px}
+.contact .lead{font-size:14.5px;color:var(--muted);margin-bottom:20px;max-width:520px}
+.contact .btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:14.5px;font-weight:600;padding:11px 20px;border-radius:2px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.15s}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#000}
+.btn.ghost{border-color:var(--rule-2);color:var(--ink-2);background:transparent}
+.btn.ghost:hover{border-color:var(--ink-2)}
+.contact .sig{margin-top:18px;font-size:12.5px;color:var(--faint)}
 
-.contact-card { background:linear-gradient(135deg,var(--navy),var(--navy2)); border-radius:16px; padding:24px 18px; margin-top:28px; text-align:center; box-shadow:0 14px 40px rgba(13,36,64,.25); }
-.contact-card .ct { color:#fff; font-size:17.5px; font-weight:800; margin-bottom:5px; }
-.contact-card .cd { color:rgba(255,255,255,.75); font-size:13px; font-weight:300; margin-bottom:16px; line-height:1.5; }
-.btn-wa { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; background:linear-gradient(90deg,var(--teal),var(--teal2)); color:#04211d; font-size:15.5px; font-weight:900; padding:14px; border-radius:12px; text-decoration:none; margin-bottom:10px; box-shadow:0 8px 24px rgba(13,148,136,.35); transition:.15s; }
-.btn-wa:hover { transform:translateY(-1px); }
-.btn-tel { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; border:1.5px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:700; padding:12px; border-radius:12px; text-decoration:none; transition:.15s; }
-.btn-tel:hover { border-color:var(--teal2); color:#5eead4; }
-.contact-card .who { margin-top:14px; color:rgba(255,255,255,.55); font-size:12px; direction:ltr; }
-.footer-note { text-align:center; color:var(--sub); font-size:12px; margin-top:26px; line-height:1.6; }
-.footer-note b { color:var(--navy); }
-@media (max-width:600px){ .brand .t2{display:none} .today{display:none} }
+/* ---------- footer ---------- */
+.foot{margin-top:34px;font-size:12px;color:var(--faint);line-height:1.7}
+.foot b{color:var(--muted);font-weight:600}
+
+/* ---------- fab ---------- */
+.fab{position:fixed;bottom:24px;left:24px;z-index:60}
+.fab button{background:var(--ink);color:var(--paper);border:none;font-family:'Assistant',sans-serif;font-size:15px;font-weight:600;padding:13px 24px;border-radius:2px;cursor:pointer;box-shadow:0 6px 22px rgba(23,21,15,.22)}
+.fab button:hover{background:#000}
+
+/* ---------- sheet ---------- */
+.ovl{position:fixed;inset:0;background:rgba(23,21,15,.42);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.ovl.on{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:660px;max-height:92vh;overflow-y:auto;border-top:1px solid var(--rule-2);padding:26px 26px 40px}
+.sheet .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--rule);margin-bottom:20px}
+.sheet .sh h2{font-size:24px;line-height:1.2}
+.sheet .sh .sub{font-size:13.5px;color:var(--muted);margin-top:5px}
+.x{background:none;border:1px solid var(--rule-2);width:32px;height:32px;border-radius:2px;font-size:15px;cursor:pointer;color:var(--muted);flex:none}
+.x:hover{color:var(--ink);border-color:var(--ink-2)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faint);margin-bottom:6px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--rule-2);border-radius:2px;font-family:inherit;font-size:15px;background:var(--card);color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink-2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-full{width:100%;background:var(--ink);color:var(--paper);border:none;font-family:inherit;font-size:15.5px;font-weight:600;padding:13px;border-radius:2px;cursor:pointer;margin-top:8px}
+.btn-full:hover{background:#000}
+.btn-half{width:100%;background:transparent;border:1px solid var(--rule-2);color:var(--ink-2);font-family:inherit;font-size:14px;font-weight:600;padding:11px;border-radius:2px;cursor:pointer}
+.btn-half:hover{border-color:var(--ink-2)}
+
+.cd-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+.cd-meta .k{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);margin-bottom:2px;font-weight:600}
+.cd-meta .v{font-size:15px;color:var(--ink-2)}
+.cd-note{font-family:'Frank Ruhl Libre',serif;font-size:15.5px;line-height:1.7;color:var(--ink-2);padding:14px 16px;background:var(--paper-2);border-right:3px solid var(--gold);margin-bottom:24px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px}
+.sec h3{font-size:17px}
+.mini{background:none;border:none;font-family:inherit;font-size:12.5px;font-weight:600;color:var(--wine);cursor:pointer;padding:0;border-bottom:1px solid transparent}
+.mini:hover{border-bottom-color:var(--wine)}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:14px;align-items:baseline}
+.item .l{color:var(--ink-2)}
+.item .l b{font-weight:600;color:var(--ink)}
+.item .r{font-size:12.5px;color:var(--muted);text-align:left;white-space:nowrap}
+.item .r.urgent{color:var(--brick);font-weight:600}
+.doc{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:13.5px;color:var(--ink-2)}
+.doc span{color:var(--faint);font-size:12px}
+.cd-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;padding-top:20px;border-top:1px solid var(--rule)}
+
+@media (max-width:640px){
+  .brand h1{font-size:23px}
+  .brand .mark{width:32px;height:32px}
+  .top .when{display:none}
+  .case{grid-template-columns:1fr}
+  .case .next{text-align:right;max-width:none;padding-top:6px}
+  .ev{grid-template-columns:52px 1fr}
+  .ev .dd{grid-column:2;font-size:12px;margin-top:2px}
+  .cd-meta{grid-template-columns:1fr 1fr}
+}
 </style>
-<link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
-<script src="../_shared/ailon-design.js?v=1" defer></script>
 </head>
 <body>
 
-<div class="header">
-  <div class="brand">
-    <img src="https://base44.app/api/apps/69f63b4536d7a2c6688403df/files/mp/public/69f63b4536d7a2c6688403df/5a451ce5a_ailon_hex_navy2.png" alt="AILON">
-    <div>
-      <div class="t1">AILON <span>LawDesk</span></div>
-      <div class="t2">ניהול תיקים, מועדים ותזכורות למשרד עורכי דין</div>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- scales -->
+          <path d="M20 12v34"/>
+          <path d="M12 46h16"/>
+          <path d="M8 20h24"/>
+          <path d="M8 20l-5 10a5 5 0 0 0 10 0z"/>
+          <path d="M32 20l5 10a5 5 0 0 1-10 0z"/>
+          <!-- gavel -->
+          <path d="M42 40l10 10"/>
+          <path d="M44 26l12 12"/>
+          <path d="M40 30l8-8"/>
+          <path d="M48 22l8 8"/>
+        </svg>
+      </div>
+      <div>
+        <h1>לשכה</h1>
+        <div class="kicker">ניהול משרד עורכי דין</div>
+      </div>
     </div>
+    <div class="when" id="whenBox"></div>
   </div>
-  <div class="today" id="todayBox"></div>
+</header>
+
+<div class="demo">
+  <p><b>מצב הדגמה</b> הנתונים שלפניך לדוגמה. במשרד אמיתי המערכת מתחברת ליומן הדיונים, לתיקיות המסמכים ולוואטסאפ של המשרד.</p>
 </div>
-<div class="demo-ribbon">מצב הדגמה — הנתונים לדוגמה בלבד. בגרסת הייצור המערכת מחוברת ליומן המשרד ולוואטסאפ העסקי</div>
 
-<div class="container">
-  <div class="alert-strip" id="alertStrip">
-    <div class="h">⚠️ דורש תשומת לב — מועדים בימים הקרובים</div>
-    <div id="alertList"></div>
-  </div>
+<main class="wrap">
 
-  <div class="tabs">
-    <div class="tab active" data-tab="cases" onclick="switchTab('cases')">תיקים <span class="cnt" id="cntCases">0</span></div>
-    <div class="tab" data-tab="agenda" onclick="switchTab('agenda')">יומן ומועדים <span class="cnt" id="cntEvents">0</span></div>
-  </div>
+  <section class="attention" id="attention">
+    <h2>דורש תשומת לב</h2>
+    <div id="attList"></div>
+  </section>
 
-  <div id="view-cases">
-    <input class="search" id="searchBox" placeholder="חיפוש לפי לקוח, מספר תיק או עורך דין..." oninput="render()">
-    <div id="casesList"></div>
-  </div>
+  <nav class="tabs">
+    <button class="tab on" data-tab="cases" onclick="switchTab('cases')">תיקים <span class="c" id="cCases">0</span></button>
+    <button class="tab" data-tab="agenda" onclick="switchTab('agenda')">יומן ומועדים <span class="c" id="cEvents">0</span></button>
+  </nav>
 
-  <div id="view-agenda" style="display:none">
+  <section id="view-cases">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input class="search" id="q" placeholder="חיפוש לפי לקוח, מספר תיק או עורך דין" oninput="render()">
+    </div>
+    <div class="cases" id="casesList"></div>
+  </section>
+
+  <section id="view-agenda" style="display:none">
     <div id="agendaList"></div>
+  </section>
+
+  <div class="note">
+    <div class="h">פתק מהמשרד</div>
+    <p>התיק של <span>בנק לאומי</span> מחכה לערר מאתמול. את הדיון בשלום תל אביב אפשר להעביר לרפי, והוא כבר יודע את החומר.</p>
   </div>
 
-  <div class="contact-card">
-    <div class="ct">פגישת ייעוץ — ללא כל התחייבות</div>
-    <div class="cd">רוצים לראות איך LawDesk מסדר לכם את המשרד?<br>דברו איתי ישירות ונקבע פגישת הדגמה</div>
-    <a class="btn-wa" href="https://wa.me/972523950886" target="_blank" rel="noopener">💬 שלחו הודעה בוואטסאפ</a>
-    <a class="btn-tel" href="tel:+972523950886">📞 052-395-0886</a>
-    <div class="who">ליאור — AILON Task</div>
+  <section class="contact">
+    <h3>רוצים לראות את זה על התיקים שלכם?</h3>
+    <p class="lead">פגישה קצרה, בלי התחייבות. נפתח תיק לדוגמה מהמשרד שלכם ונראה איך נראית השבוע שלכם כשהוא מסודר.</p>
+    <div class="btns">
+      <a class="btn primary" href="https://wa.me/972523950886" target="_blank" rel="noopener">שיחה בוואטסאפ</a>
+      <a class="btn ghost" href="tel:+972523950886">052-395-0886</a>
+    </div>
+    <div class="sig">ליאור סופר · AILON Task</div>
+  </section>
+
+  <div class="foot">
+    <b>לשכה</b> · תיקים, מועדים ומסמכים במקום אחד. שום דבר לא נופל בין הכיסאות.
   </div>
+</main>
 
-  <div class="footer-note">
-    <b>AILON Task</b> — Dream it. Plan it. Achieve it.<br>
-    כל תיק, כל מועד וכל תזכורת — במקום אחד. שום דבר לא נופל בין הכיסאות.
-  </div>
-</div>
+<div class="fab"><button onclick="openNewCase()">תיק חדש</button></div>
 
-<div class="fab"><button onclick="openNewCase()">+ תיק חדש</button></div>
-
-<!-- Sheet: new case / new event -->
-<div class="overlay" id="ovl" onclick="if(event.target===this)closeSheet()">
+<div class="ovl" id="ovl" onclick="if(event.target===this)closeSheet()">
   <div class="sheet" id="sheet"></div>
 </div>
 
 <script>
-const KEY='ailon_lawdesk_demo_v1';
+const KEY='lishka_demo_v2';
 const today=new Date(); today.setHours(0,0,0,0);
 const fmt=new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'numeric',year:'numeric'});
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const daysLeft=d=>Math.round((new Date(d+'T00:00:00')-today)/86400000);
-const urg=d=>{const n=daysLeft(d);return n<0?'urgent':n<=3?'urgent':n<=7?'soon':'ok'};
-const urgLabel=d=>{const n=daysLeft(d);return n<0?('חריג '+Math.abs(n)+' ימים'):n===0?'היום!':n<=3?('בעוד '+n+' ימים'):n<=7?('בעוד '+n+' ימים'):(fmt.format(new Date(d+'T00:00:00')))};
+const urg=d=>{const n=daysLeft(d);return n<=3?'urgent':n<=7?'soon':'ok'};
+const when=d=>{const n=daysLeft(d);return n<0?('באיחור '+Math.abs(n)+' ימים'):n===0?'היום':n===1?'מחר':n<=10?('בעוד '+n+' ימים'):fmt.format(new Date(d+'T00:00:00'))};
 
 function seed(){
   const t=new Date(); const p=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return iso(x)};
   return {cases:[
-    {id:1,num:'אזרחי 45832-09-26',client:'כהן נדל"ן בע"מ',field:'אזרחי — מקרקעין',lawyer:'עו"ד ישראלי',status:'פעיל',notes:'תביעה על הפרת חוזה מכר דירה. מסמכים נשלחו לבית המשפט.',
-      events:[{t:'hearing',title:'דיון הוכחות',date:p(3),time:'09:30',where:'שלום ת"א, אולם 3'},{t:'deadline',title:'תגובה לבקשת צד ג\'',date:p(6),time:'',where:''}]},
-    {id:2,num:'משפחתי 11234-03-26',client:'ד\'ר מיכל אברהם',field:'משפחה — מזונות',lawyer:'עו"ד שרון',status:'פעיל',notes:'הסכם גירושין בשלבי ניסוח.',
-      events:[{t:'deadline',title:'הגשת תצהיר מעודכן',date:p(2),time:'',where:''},{t:'hearing',title:'דיון לפשרה',date:p(12),time:'10:00',where:'משפחה ראשל"צ'}]},
-    {id:3,num:'הוצל"פ 88-26',client:'בנק לאומי',field:'הוצאה לפועל',lawyer:'עו"ד ישראלי',status:'פתוח',notes:'המרצת פתיחה — אישור המלצה התקבל.',
-      events:[{t:'deadline',title:'ערר על החלטת הרשם',date:p(-1),time:'',where:''}]},
-    {id:4,num:'פש"ר 23456-08-26',client:'פלסטיק בע"מ',field:'פשיטת רגל',lawyer:'עו"ד לוי',status:'פעיל',notes:'ניהול תיק בהליך פירוק.',
-      events:[{t:'hearing',title:'דיון דחיית תביעות',date:p(18),time:'11:15',where:'שלום חיפה'},{t:'deadline',title:'הגשת תביעות חוב מעודכנות',date:p(9),time:'',where:''}]},
-    {id:5,num:'עבודה 9021-05-26',client:'אבי כהן',field:'דיני עבודה',lawyer:'עו"ד שרון',status:'נסגר',notes:'הסתיים בפשרה — תשלום אחרון התקבל.',
-      events:[]}
+    {id:1,num:'אזרחי 45832-09-26',client:'כהן נדל"ן בע"מ',field:'מקרקעין',lawyer:'עו"ד ישראלי',status:'פעיל',
+     notes:'תביעה על הפרת הסכם מכר של דירה בפרויקט ברמת גן. ביקשנו צו עיכוב רישום. הנתבעים טוענים להתיישנות.',
+     events:[{t:'hearing',title:'דיון הוכחות',date:p(3),time:'09:30',where:'שלום תל אביב, אולם 3'},{t:'deadline',title:'תגובה להודעת צד ג׳',date:p(6),time:'',where:''}],
+     docs:[{n:'כתב תביעה',d:'12.09.26'},{n:'נספח 4 — הסכם המכר',d:'12.09.26'},{n:'הודעת צד ג׳',d:'01.12.26'}]},
+    {id:2,num:'משפחתי 11234-03-26',client:'ד"ר מיכל אברהם',field:'משפחה',lawyer:'עו"ד שרון',status:'פעיל',
+     notes:'הסכם גירושין בניסוח שלישי. הצד השני ביקש להעלות את המזונות ל־4,800. תצהיר מעודכן חייב לעלות לפני הדיון.',
+     events:[{t:'deadline',title:'הגשת תצהיר מעודכן',date:p(2),time:'',where:''},{t:'hearing',title:'דיון לפשרה',date:p(12),time:'10:00',where:'בית משפט למשפחה ראשון לציון'}],
+     docs:[{n:'הסכם גירושין — טיוטה 3',d:'08.12.26'},{n:'דוח שכר 12 חודשים',d:'28.11.26'}]},
+    {id:3,num:'הוצל"פ 88-26',client:'בנק לאומי',field:'הוצאה לפועל',lawyer:'עו"ד ישראלי',status:'פתוח',
+     notes:'ערר על החלטת הרשם בבקשת ההמלצה. המועד עבר אתמול — צריך להגיש בקשה להארכה הבוקר.',
+     events:[{t:'deadline',title:'ערר על החלטת הרשם',date:p(-1),time:'',where:''}],
+     docs:[{n:'החלטת רשם',d:'02.12.26'},{n:'בקשת המלצה',d:'20.11.26'}]},
+    {id:4,num:'פש"ר 23456-08-26',client:'פלסטיק הגליל בע"מ',field:'חדלות פירעון',lawyer:'עו"ד לוי',status:'פעיל',
+     notes:'ניהול הליך פירוק. 14 תביעות חוב, שלוש שנויות במחלוקת. הנאמן ביקש דחייה של שבועיים.',
+     events:[{t:'hearing',title:'דיון דחיית תביעות',date:p(18),time:'11:15',where:'שלום חיפה'},{t:'deadline',title:'הגשת תביעות חוב מעודכנות',date:p(9),time:'',where:''}],
+     docs:[{n:'צו פתיחת הליכים',d:'14.08.26'},{n:'טבלת תביעות חוב',d:'05.12.26'}]},
+    {id:5,num:'עבודה 9021-05-26',client:'אבי כהן',field:'דיני עבודה',lawyer:'עו"ד שרון',status:'נסגר',
+     notes:'הסתיים בפשרה של 42,000 ש״ח. התשלום האחרון נכנס לחשבון ב־2.12. אפשר לארכב.',
+     events:[],docs:[{n:'הסכם פשרה חתום',d:'18.11.26'}]},
+    {id:6,num:'פלילי 3344-11-26',client:'ר׳ מזרחי',field:'פלילי',lawyer:'עו"ד לוי',status:'פעיל',
+     notes:'דיון קדם משפט. חומר החקירה התקבל חלקית — חסרים פרוטוקולי החקירה במערכת המדינה.',
+     events:[{t:'hearing',title:'דיון קדם משפט',date:p(6),time:'08:45',where:'שלום אשקלון, אולם 1'}],
+     docs:[{n:'כתב אישום',d:'21.11.26'},{n:'חומר חקירה — חלק א׳',d:'10.12.26'}]},
+    {id:7,num:'אזרחי 77120-02-26',client:'מושבית השרון אגש"ח',field:'מקרקעין',lawyer:'עו"ד ישראלי',status:'פעיל',
+     notes:'סכסוך גבולות עם המועצה. מומחה מטעם בית המשפט קבע 12 מ״ר לטובתנו. ממתינים לכתב הגנה מתוקן.',
+     events:[{t:'hearing',title:'ישיבת קדם משפט',date:p(15),time:'12:00',where:'שלום נתניה'}],
+     docs:[{n:'חוות דעת מודד',d:'30.11.26'}]},
+    {id:8,num:'ביטוח 5590-07-26',client:'שרה בן דוד',field:'נזיקין',lawyer:'עו"ד שרון',status:'פעיל',
+     notes:'תאונת דרכים. חברת הביטוח הציעה 60% אחריות. דוח מומחה רפואי צפוי בעוד שבוע.',
+     events:[{t:'deadline',title:'קבלת דוח מומחה רפואי',date:p(9),time:'',where:''}],
+     docs:[{n:'תביעה — ביטוח לאומי',d:'19.07.26'},{n:'סיכום אשפוז',d:'02.08.26'}]}
   ]};
 }
-function load(){ try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.cases) return d;}catch(e){} const s=seed(); localStorage.setItem(KEY,JSON.stringify(s)); return s; }
-function save(d){ localStorage.setItem(KEY,JSON.stringify(d)); }
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cases)return d}catch(e){}const s=seed();localStorage.setItem(KEY,JSON.stringify(s));return s}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
 let DB=load();
 
-// Header date
-const days=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-document.getElementById('todayBox').textContent='יום '+days[today.getDay()]+' • '+fmt.format(today);
+const dayNames=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+document.getElementById('whenBox').innerHTML='<b>יום '+dayNames[today.getDay()]+'</b>'+fmt.format(today);
 
-function allEvents(){ const out=[]; DB.cases.forEach(c=>c.events.forEach(e=>out.push({...e,caseId:c.id,caseNum:c.num,client:c.client}))); return out.sort((a,b)=>a.date.localeCompare(b.date)); }
+function allEvents(){const out=[];DB.cases.forEach(c=>(c.events||[]).forEach(e=>out.push(Object.assign({},e,{caseId:c.id,caseNum:c.num,client:c.client}))));return out.sort((a,b)=>a.date.localeCompare(b.date))}
 
-function switchTab(t){ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t)); document.getElementById('view-cases').style.display=t==='cases'?'':'none'; document.getElementById('view-agenda').style.display=t==='agenda'?'':'none'; }
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+  document.getElementById('view-cases').style.display=t==='cases'?'':'none';
+  document.getElementById('view-agenda').style.display=t==='agenda'?'':'none';
+  if(t==='agenda')renderAgenda();
+}
 
 function render(){
-  const q=(document.getElementById('searchBox').value||'').trim();
+  const q=(document.getElementById('q').value||'').trim();
   const list=document.getElementById('casesList');
   const cases=DB.cases.filter(c=>!q||[c.num,c.client,c.lawyer,c.field].join(' ').includes(q));
-  document.getElementById('cntCases').textContent=DB.cases.length;
-  const evs=allEvents().filter(e=>e.t!=='closed');
-  document.getElementById('cntEvents').textContent=evs.length;
+  document.getElementById('cCases').textContent=DB.cases.length;
+  document.getElementById('cEvents').textContent=allEvents().length;
   list.innerHTML=cases.length?'':'<div class="empty">לא נמצאו תיקים</div>';
   cases.forEach(c=>{
-    const next=c.events.filter(e=>e.date>=iso(today)).sort((a,b)=>a.date.localeCompare(b.date))[0];
-    const past=c.events.filter(e=>e.date<iso(today))[0];
-    const el=document.createElement('div'); el.className='case-card'; el.onclick=()=>openCase(c.id);
-    el.innerHTML=`<div class="cc-top"><div><div class="cc-title">${c.num}</div><div class="cc-sub">${c.client} · ${c.field}</div></div></div>
-      <div class="cc-badges">
-        <span class="badge b-lawyer">${c.lawyer}</span>
-        <span class="badge b-status-${c.status==='נסגר'?'closed':c.status==='פתוח'?'open':'active'}">${c.status}</span>
-        ${next?`<span class="badge b-next ${urg(next.date)==='urgent'?'urgent':''}">⏳ ${next.title} — ${urgLabel(next.date)}</span>`:''}
-        ${past&&c.status!=='נסגר'?`<span class="badge b-next urgent">חריגה: ${past.title} (${fmt.format(new Date(past.date+'T00:00:00'))})</span>`:''}
+    const evs=(c.events||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const next=evs.filter(e=>e.date>=iso(today))[0];
+    const late=evs.filter(e=>e.date<iso(today))[0];
+    const stCls=c.status==='נסגר'?'closed':c.status==='פתוח'?'open':'active';
+    const el=document.createElement('article');el.className='case';el.onclick=()=>openCase(c.id);
+    el.innerHTML=`
+      <div>
+        <div class="n">${c.num}</div>
+        <div class="who">${c.client}<i>·</i>${c.field}</div>
+      </div>
+      <div class="next">
+        ${next?`<span class="lbl">המועד הבא</span><span class="days ${urg(next.date)}">${next.title} · ${when(next.date)}</span>`
+              :`<span class="lbl">סטטוס</span><span class="days ok">אין מועד פתוח</span>`}
+      </div>
+      <div class="tags">
+        <span class="tag lawyer">${c.lawyer}</span>
+        <span class="tag st-${stCls}">${c.status}</span>
+        ${late&&c.status!=='נסגר'?`<span class="tag late">${late.title} — ${when(late.date)}</span>`:''}
       </div>`;
     list.appendChild(el);
   });
-  renderAlerts(); if(document.getElementById('view-agenda').style.display!=='none') renderAgenda();
+  renderAttention();
 }
 
-function renderAlerts(){
-  const evs=allEvents().filter(e=>daysLeft(e.date)<=7&&e.caseId).filter(e=>{const c=DB.cases.find(x=>x.id===e.caseId);return c&&c.status!=='נסגר'});
-  const strip=document.getElementById('alertStrip'), box=document.getElementById('alertList');
-  if(!evs.length){strip.classList.remove('show');return}
-  strip.classList.add('show');
-  box.innerHTML=''; evs.forEach(e=>{const d=document.createElement('div');d.className='alert-item';
-    d.innerHTML=`<span>${e.title} — <span class="case-link" onclick="openCase(${e.caseId})">${e.caseNum}</span></span><span class="ev-days ${urg(e.date)}">${urgLabel(e.date)}</span>`;box.appendChild(d);});
+function renderAttention(){
+  const box=document.getElementById('attention'), list=document.getElementById('attList');
+  const evs=allEvents().filter(e=>{const c=DB.cases.find(x=>x.id===e.caseId);return c&&c.status!=='נסגר'&&daysLeft(e.date)<=7});
+  if(!evs.length){box.classList.remove('on');return}
+  box.classList.add('on');
+  list.innerHTML=evs.map(e=>`<div class="att-row"><div class="t"><b>${e.title}</b> · ${e.caseNum} · ${e.client}</div><div class="when2">${when(e.date)}</div></div>`).join('');
 }
 
 function renderAgenda(){
-  const box=document.getElementById('agendaList'); box.innerHTML='';
+  const box=document.getElementById('agendaList');
   const evs=allEvents().filter(e=>{const c=DB.cases.find(x=>x.id===e.caseId);return c&&c.status!=='נסגר'});
-  if(!evs.length){box.innerHTML='<div class="empty">אין מועדים ביומן</div>';return}
-  let lastD='';
+  if(!evs.length){box.innerHTML='<div class="empty">אין מועדים פתוחים</div>';return}
+  let last='';let html='';
   evs.forEach(e=>{
-    if(e.date!==lastD){ lastD=e.date; const h=document.createElement('div');h.className='agenda-date';
-      h.innerHTML=`<div class="d">${urgLabel(e.date)}</div><div class="line"></div>`; box.appendChild(h);}
-    const el=document.createElement('div'); el.className='event-card '+urg(e.date); el.onclick=()=>openCase(e.caseId);
-    el.innerHTML=`<div class="ev-icon">${e.t==='hearing'?'⚖️':'📝'}</div>
-      <div class="ev-body"><div class="ev-title">${e.title} ${e.time?'— '+e.time:''}</div><div class="ev-sub">${e.caseNum} · ${e.client}${e.where?' · '+e.where:''}</div></div>
-      <span class="ev-days ${urg(e.date)}">${urgLabel(e.date)}</span>`;
-    box.appendChild(el);
+    if(e.date!==last){last=e.date;html+=`<div class="day"><div class="d">${when(e.date)}</div><div class="ln"></div></div>`}
+    html+=`<div class="ev" onclick="openCase(${e.caseId})">
+      <div class="hh">${e.time||'—'}</div>
+      <div><div class="tt">${e.title}</div><div class="ss">${e.caseNum} · ${e.client}${e.where?' · '+e.where:''}</div></div>
+      <div class="dd ${urg(e.date)}">${when(e.date)}</div>
+    </div>`;
   });
+  box.innerHTML=html;
 }
 
-function closeSheet(){ document.getElementById('ovl').classList.remove('show'); }
+function closeSheet(){document.getElementById('ovl').classList.remove('on')}
 
 function openCase(id){
-  const c=DB.cases.find(x=>x.id===id); if(!c)return;
+  const c=DB.cases.find(x=>x.id===id);if(!c)return;
   const s=document.getElementById('sheet');
-  const evs=c.events.slice().sort((a,b)=>a.date.localeCompare(b.date));
-  s.innerHTML=`<div class="sheet-head"><div class="t">${c.num}</div><button class="x" onclick="closeSheet()">✕</button></div>
-    <div class="cd-head"><div class="num">${c.client}</div><div class="meta"><span>${c.field}</span><span>${c.lawyer}</span><span>${c.status}</span></div></div>
-    <div class="sec-title">מועדים ותזכורות <button class="mini-add" onclick="openNewEvent(${c.id})">+ מועד חדש</button></div>
-    ${evs.length?evs.map(e=>`<div class="item-row"><div class="l">${e.t==='hearing'?'⚖️':'📝'} ${e.title} ${e.time?'('+e.time+')':''}<br><span style="font-weight:400;font-size:12px;color:var(--sub)">${e.where||''}</span></div><div class="r">${fmt.format(new Date(e.date+'T00:00:00'))}<br><span class="chip-urg ${urg(e.date)}" style="margin-top:4px;display:inline-block">${urgLabel(e.date)}</span></div></div>`).join(''):'<div class="empty">אין מועדים בתיק</div>'}
-    <div class="sec-title">הערות</div>
-    <div class="item-row"><div style="font-weight:400;line-height:1.5">${c.notes||'—'}</div></div>
-    <div class="sec-title">סטטוס תיק</div>
-    <div class="row2"><button class="btn-primary" style="background:#e0f2fe;color:#075985;font-size:14px" onclick="setCaseStatus(${c.id},'פעיל')">סמן פעיל</button>
-    <button class="btn-primary" style="background:#e2e8f0;color:#475569;font-size:14px" onclick="setCaseStatus(${c.id},'נסגר')">סגור תיק</button></div>`;
-  document.getElementById('ovl').classList.add('show');
+  const evs=(c.events||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const docs=(c.docs||[]);
+  s.innerHTML=`
+    <div class="sh">
+      <div><h2>${c.num}</h2><div class="sub">${c.client}</div></div>
+      <button class="x" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="cd-meta">
+      <div><div class="k">תחום</div><div class="v">${c.field}</div></div>
+      <div><div class="k">עורך דין מטפל</div><div class="v">${c.lawyer}</div></div>
+      <div><div class="k">סטטוס</div><div class="v">${c.status}</div></div>
+      <div><div class="k">מועדים פתוחים</div><div class="v num">${evs.filter(e=>e.date>=iso(today)).length}</div></div>
+    </div>
+    ${c.notes?`<div class="cd-note">${c.notes}</div>`:''}
+    <div class="sec"><h3>מועדים</h3><button class="mini" onclick="openNewEvent(${c.id})">הוספת מועד</button></div>
+    ${evs.length?evs.map(e=>`<div class="item"><div class="l"><b>${e.title}</b>${e.where?' · '+e.where:''}${e.time?' · '+e.time:''}</div><div class="r ${daysLeft(e.date)<0?'urgent':''}">${when(e.date)}</div></div>`).join(''):'<div class="item"><div class="l" style="color:var(--faint)">אין מועדים</div><div class="r"></div></div>'}
+    <div class="sec" style="margin-top:24px"><h3>מסמכים</h3><button class="mini" onclick="addDoc(${c.id})">הוספת מסמך</button></div>
+    ${docs.length?docs.map(d=>`<div class="doc"><div>${d.n}</div><span>${d.d}</span></div>`).join(''):'<div class="doc"><div style="color:var(--faint)">אין מסמכים בתיק</div></div>'}
+    <div class="cd-actions">
+      <button class="btn-half" onclick="setCaseStatus(${c.id},'פעיל')">סימון כפעיל</button>
+      <button class="btn-half" onclick="setCaseStatus(${c.id},'נסגר')">סגירת תיק</button>
+    </div>`;
+  document.getElementById('ovl').classList.add('on');
 }
 
-function setCaseStatus(id,st){ const c=DB.cases.find(x=>x.id===id); c.status=st; save(DB); render(); openCase(id); }
+function setCaseStatus(id,st){const c=DB.cases.find(x=>x.id===id);c.status=st;save(DB);render();openCase(id)}
+
+function addDoc(id){
+  const n=prompt('שם המסמך');if(!n)return;
+  const c=DB.cases.find(x=>x.id===id);c.docs=c.docs||[];
+  c.docs.push({n:n,d:fmt.format(new Date())});save(DB);openCase(id);
+}
 
 function openNewCase(){
   const s=document.getElementById('sheet');
-  s.innerHTML=`<div class="sheet-head"><div class="t">תיק חדש</div><button class="x" onclick="closeSheet()">✕</button></div>
-    <div class="field"><label>מספר תיק</label><input id="f_num" placeholder="לדוגמה: אזרחי 12345-09-26"></div>
-    <div class="field"><label>שם הלקוח</label><input id="f_client"></div>
+  s.innerHTML=`<div class="sh"><div><h2>תיק חדש</h2><div class="sub">שדות בסיסיים, את השאר משלימים אחר כך</div></div><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="field"><label>מספר תיק</label><input id="f_num" placeholder="אזרחי 12345-09-26"></div>
+    <div class="field"><label>לקוח</label><input id="f_client"></div>
     <div class="row2">
-      <div class="field"><label>תחום</label><select id="f_field"><option>אזרחי</option><option>משפחה</option><option>הוצאה לפועל</option><option>דיני עבודה</option><option>פשיטת רגל</option><option>מקרקעין</option><option>פלילי</option></select></div>
-      <div class="field"><label>עו"ד מטפל</label><select id="f_law"><option>עו"ד ישראלי</option><option>עו"ד שרון</option><option>עו"ד לוי</option></select></div>
+      <div class="field"><label>תחום</label><select id="f_field"><option>אזרחי</option><option>מקרקעין</option><option>משפחה</option><option>הוצאה לפועל</option><option>דיני עבודה</option><option>חדלות פירעון</option><option>פלילי</option><option>נזיקין</option></select></div>
+      <div class="field"><label>עורך דין</label><select id="f_law"><option>עו"ד ישראלי</option><option>עו"ד שרון</option><option>עו"ד לוי</option></select></div>
     </div>
-    <div class="field"><label>הערות</label><textarea id="f_notes" rows="2"></textarea></div>
-    <button class="btn-primary" onclick="createCase()">צור תיק</button>`;
-  document.getElementById('ovl').classList.add('show');
+    <div class="field"><label>הערות</label><textarea id="f_notes" rows="3"></textarea></div>
+    <button class="btn-full" onclick="createCase()">יצירת תיק</button>`;
+  document.getElementById('ovl').classList.add('on');
 }
 function createCase(){
-  const num=document.getElementById('f_num').value.trim()||'תיק חדש';
-  DB.cases.unshift({id:Date.now(),num,client:document.getElementById('f_client').value.trim()||'לקוח חדש',field:document.getElementById('f_field').value,lawyer:document.getElementById('f_law').value,status:'פתוח',notes:document.getElementById('f_notes').value.trim(),events:[]});
-  save(DB); closeSheet(); render();
+  DB.cases.unshift({id:Date.now(),num:document.getElementById('f_num').value.trim()||'תיק חדש',client:document.getElementById('f_client').value.trim()||'לקוח חדש',field:document.getElementById('f_field').value,lawyer:document.getElementById('f_law').value,status:'פתוח',notes:document.getElementById('f_notes').value.trim(),events:[],docs:[]});
+  save(DB);closeSheet();render();
 }
 
 function openNewEvent(caseId){
   const s=document.getElementById('sheet');
-  s.innerHTML=`<div class="sheet-head"><div class="t">מועד חדש</div><button class="x" onclick="closeSheet()">✕</button></div>
+  s.innerHTML=`<div class="sh"><div><h2>מועד חדש</h2><div class="sub">דיון או מועד הגשה</div></div><button class="x" onclick="closeSheet()">✕</button></div>
     <div class="row2">
-      <div class="field"><label>סוג</label><select id="e_type"><option value="hearing">דיון ⚖️</option><option value="deadline">מועד הגשה 📝</option></select></div>
+      <div class="field"><label>סוג</label><select id="e_type"><option value="hearing">דיון</option><option value="deadline">מועד הגשה</option></select></div>
       <div class="field"><label>תאריך</label><input type="date" id="e_date"></div>
     </div>
-    <div class="field"><label>כותרת</label><input id="e_title" placeholder="לדוגמה: דיון הוכחות / תגובה לבקשה"></div>
+    <div class="field"><label>כותרת</label><input id="e_title" placeholder="דיון הוכחות / תגובה לבקשה"></div>
     <div class="row2">
-      <div class="field"><label>שעה (לדיון)</label><input type="time" id="e_time"></div>
-      <div class="field"><label>מיקום / בית משפט</label><input id="e_where"></div>
+      <div class="field"><label>שעה</label><input type="time" id="e_time"></div>
+      <div class="field"><label>בית משפט / מקום</label><input id="e_where"></div>
     </div>
-    <button class="btn-primary" onclick="createEvent(${caseId})">הוסף מועד</button>`;
-  document.getElementById('ovl').classList.add('show');
+    <button class="btn-full" onclick="createEvent(${caseId})">הוספת מועד</button>`;
+  document.getElementById('ovl').classList.add('on');
 }
 function createEvent(caseId){
   const c=DB.cases.find(x=>x.id===caseId);
-  const d=document.getElementById('e_date').value; if(!d){alert('נא לבחור תאריך');return}
+  const d=document.getElementById('e_date').value;if(!d){alert('נא לבחור תאריך');return}
   c.events.push({t:document.getElementById('e_type').value,title:document.getElementById('e_title').value.trim()||'מועד',date:d,time:document.getElementById('e_time').value,where:document.getElementById('e_where').value.trim()});
-  save(DB); render(); openCase(caseId);
+  save(DB);render();openCase(caseId);
 }
 
 render();
 </script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20261215a').catch(()=>{})}
+</script>
 </body>
 </html>
-<script>
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js?v=20260915b').catch(()=>{}); }
-</script>
