@@ -85,6 +85,27 @@ a{color:inherit}
 .att-row .t b{font-weight:600;color:var(--ink)}
 .att-row .when2{font-size:12.5px;color:var(--brick);white-space:nowrap;font-weight:600}
 
+/* ---------- inbox + court feed ---------- */
+.pane-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.pane-head .h{font-family:'Frank Ruhl Libre',serif;font-size:19px;font-weight:700}
+.pane-head .m{font-size:12.5px;color:var(--faint)}
+.item{background:var(--card);border:1px solid var(--rule);border-radius:2px;padding:15px 17px;margin-bottom:9px;transition:border-color .15s}
+.item:hover{border-color:var(--rule-2)}
+.item .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:6px}
+.item .who{font-family:'Frank Ruhl Libre',serif;font-size:16px;font-weight:700;color:var(--ink)}
+.item .tm{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .msg{font-size:14.5px;color:var(--ink-2);line-height:1.6;margin-bottom:9px}
+.item .meta{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{font-size:11.5px;padding:2.5px 9px;border-radius:20px;border:1px solid var(--rule-2);color:var(--muted);background:#fff}
+.chip.law{background:#F4EFE4;border-color:#E2D6BC;color:#6B5730}
+.chip.case{font-variant-numeric:tabular-nums}
+.chip.hot{background:#F7E9E7;border-color:#E4C6C1;color:#8E3A2E}
+.chip.new{background:var(--wine);border-color:var(--wine);color:#fff}
+.chip.done{background:#EEF1EA;border-color:#D6DECC;color:#4F6B4F}
+.act{margin-right:auto;font-size:12.5px;color:var(--wine);font-weight:700;cursor:pointer;background:none;border:none;font-family:inherit;padding:0}
+.act:hover{text-decoration:underline}
+.sync{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.dot{width:6px;height:6px;border-radius:50%;background:#4F6B4F;display:inline-block}
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:26px;border-bottom:1px solid var(--rule);margin-bottom:26px}
 .tab{background:none;border:none;font-family:'Frank Ruhl Libre',serif;font-size:17px;font-weight:500;color:var(--faint);padding:0 0 12px;cursor:pointer;position:relative;transition:color .15s}
@@ -256,6 +277,9 @@ a{color:inherit}
   <nav class="tabs">
     <button class="tab on" data-tab="cases" onclick="switchTab('cases')">תיקים <span class="c" id="cCases">0</span></button>
     <button class="tab" data-tab="agenda" onclick="switchTab('agenda')">יומן ומועדים <span class="c" id="cEvents">0</span></button>
+    <button class="tab" data-tab="wa" onclick="switchTab('wa')">פניות וואטסאפ <span class="c" id="cWa">0</span></button>
+    <button class="tab" data-tab="court" onclick="switchTab('court')">נט המשפט <span class="c" id="cCourt">0</span></button>
+    <button class="tab" data-tab="docs" onclick="switchTab('docs')">מסמכים ו־PDF</button>
   </nav>
 
   <section id="view-cases">
@@ -268,6 +292,40 @@ a{color:inherit}
 
   <section id="view-agenda" style="display:none">
     <div id="agendaList"></div>
+  </section>
+
+  <section id="view-wa" style="display:none">
+    <div class="pane-head">
+      <div class="h">פניות שמחכות למענה</div>
+      <div class="m">כל פנייה מזוהה לפי מספר הלקוח ומנותבת לעורך הדין שמטפל בתיק</div>
+    </div>
+    <div id="waList"></div>
+  </section>
+
+  <section id="view-docs" style="display:none">
+    <div class="pane-head">
+      <div class="h">חבילת הגשה — כתב תביעה ונספחים</div>
+      <div class="m">המסמכים מסודרים, ממוספרים, ותוכן העניינים נבנה לבד</div>
+    </div>
+    <div id="bundle"></div>
+    <div class="pane-head" style="margin-top:26px">
+      <div class="h">ספריית טפסים</div>
+      <div class="m">נוסחים מוכנים של המשרד, עם הפרטים שכבר קיימים בתיק</div>
+    </div>
+    <div id="forms"></div>
+    <div class="pane-head" style="margin-top:26px">
+      <div class="h">כלי PDF</div>
+      <div class="m">מה שהיה פעם ארבע תוכנות</div>
+    </div>
+    <div id="pdftools"></div>
+  </section>
+
+  <section id="view-court" style="display:none">
+    <div class="pane-head">
+      <div class="h">החלטות שהתקבלו בנט המשפט</div>
+      <div class="sync"><span class="dot"></span>נבדק לאחרונה היום ב־14:52 · 34 תיקים במעקב</div>
+    </div>
+    <div id="courtList"></div>
   </section>
 
   <div class="note">
@@ -297,7 +355,7 @@ a{color:inherit}
 </div>
 
 <script>
-const KEY='lishka_demo_v2';
+const KEY='lishka_demo_v4';
 const today=new Date(); today.setHours(0,0,0,0);
 const fmt=new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'numeric',year:'numeric'});
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -339,6 +397,42 @@ function seed(){
      notes:'תאונת דרכים. חברת הביטוח הציעה 60% אחריות. דוח מומחה רפואי צפוי בעוד שבוע.',
      events:[{t:'deadline',title:'קבלת דוח מומחה רפואי',date:p(9),time:'',where:''}],
      docs:[{n:'תביעה — ביטוח לאומי',d:'19.07.26'},{n:'סיכום אשפוז',d:'02.08.26'}]}
+  ],
+  wa:[
+    {id:1,who:'רונית לוי',tm:'14:42',msg:'שלום, רציתי לדעת מתי הדיון הבא של התיק של בעלי. לא הצלחתי להשיג אתכם בטלפון.',caseNum:'אזרחי 45832-09-26',lawyer:'עו"ד ישראלי',intent:'בירור מועד',status:'ממתין',reply:'הדיון הקרוב הוא ב־18.12 בשעה 09:30, שלום תל אביב אולם 3. אשלח לך את פרטי ההגעה.'},
+    {id:2,who:'משה בן חמו',tm:'14:20',msg:'צירפתי את הדוח הרפואי החדש, צריך שתעברו עליו לפני ששולחים לחברת הביטוח.',caseNum:'ביטוח 5590-07-26',lawyer:'עו"ד שרון',intent:'מסמך חדש',status:'נותב',reply:'קיבלנו, הדוח עבר לתיק. עו"ד שרון תחזור אליך עד מחר בצהריים.'},
+    {id:3,who:'ד"ר מיכל אברהם',tm:'13:58',msg:'האם קיבלתם את התצהיר החתום ששלחתי אתמול בערב?',caseNum:'משפחתי 11234-03-26',lawyer:'עו"ד שרון',intent:'בירור מסמך',status:'ממתין',reply:'כן, התצהיר התקבל ועלה לתיק. הוא יוגש ביום חמישי.'},
+    {id:4,who:'אורי מזרחי',tm:'13:31',msg:'דחוף — קיבלתי הודעה מהמשטרה שאני צריך להגיע לחקירה מחר. מה עושים?',caseNum:'פלילי 3344-11-26',lawyer:'עו"ד לוי',intent:'דחוף',status:'ממתין',reply:'אל תגיע לבד. עו"ד לוי יחזור אליך תוך חצי שעה ויתאם איתך את ההגעה.'},
+    {id:5,who:'הנהלת חשבונות — פלסטיק הגליל',tm:'12:44',msg:'צריך חשבונית על התשלום של נובמבר, זה חסר לנו בסגירה.',caseNum:'פש"ר 23456-08-26',lawyer:'עו"ד לוי',intent:'תשלום',status:'טופל',reply:'החשבונית נשלחה למייל המשרד הבוקר, מצרף שוב.'},
+    {id:6,who:'אתי ברק',tm:'11:20',msg:'אני מחפשת עורך דין לדיני עבודה, פוטרתי אחרי 9 שנים. אפשר לקבוע שיחה?',caseNum:'לקוח חדש',lawyer:'עו"ד שרון',intent:'פנייה חדשה',status:'ממתין',reply:'בוודאי. אקבע לך שיחת ייעוץ ראשונית עם עו"ד שרון, מחר בשעה 11:00?'}
+  ],
+  court:[
+    {id:1,date:'היום',tm:'13:12',caseNum:'אזרחי 45832-09-26',type:'החלטה',gist:'התקבלה בקשת הנתבעים לדחיית הדיון — המועד נקבע מחדש ל־4.1',lawyer:'עו"ד ישראלי',status:'חדש'},
+    {id:2,date:'היום',tm:'12:40',caseNum:'פלילי 3344-11-26',type:'פרוטוקול',gist:'פרוטוקול דיון קדם המשפט עלה — 14 עמודים, נדרשת השלמת חומר חקירה',lawyer:'עו"ד לוי',status:'חדש'},
+    {id:3,date:'היום',tm:'11:05',caseNum:'הוצל"פ 88-26',type:'החלטה בבקשה',gist:'נדחתה הבקשה להארכת מועד — חובה להגיש ערר היום',lawyer:'עו"ד ישראלי',status:'חדש'},
+    {id:4,date:'אתמול',tm:'16:20',caseNum:'משפחתי 11234-03-26',type:'החלטה',gist:'נקבע דיון לפשרה ב־29.12 בשעה 10:00, בית משפט למשפחה ראשון לציון',lawyer:'עו"ד שרון',status:'נקרא'},
+    {id:5,date:'אתמול',tm:'09:15',caseNum:'אזרחי 77120-02-26',type:'החלטה',gist:'הוגש כתב הגנה מתוקן על ידי המועצה — 30 יום לתגובה',lawyer:'עו"ד ישראלי',status:'טופל'}
+  ],
+  bundle:[
+    {n:'כתב תביעה',pages:6,annex:0},
+    {n:'נספח 1 — הסכם המכר',pages:3,annex:1},
+    {n:'נספח 2 — אישור זכויות',pages:2,annex:2},
+    {n:'נספח 3 — התכתבות הצדדים',pages:8,annex:3},
+    {n:'נספח 4 — חוות דעת שמאי',pages:5,annex:4},
+    {n:'נספח 5 — אישור מסירה',pages:1,annex:5}
+  ],
+  forms:[
+    {n:'ייפוי כוח',d:'נוסח המשרד, נחתם דיגיטלית ומוכן לשליחה.',when:'שכיח'},
+    {n:'תצהיר עדות ראשית',d:'נבנה מהעובדות בתיק, עם נספחים מקושרים.',when:'שכיח'},
+    {n:'בקשה להארכת מועד',d:'עם הנימוקים והמועד המבוקש.',when:'שכיח'},
+    {n:'הודעה לצד ג׳',d:'כולל צירוף המסמכים הרלוונטיים.',when:'לפי צורך'},
+    {n:'כתב הגנה',d:'שלד מלא לפי סעיפי כתב התביעה.',when:'לפי צורך'}
+  ],
+  pdftools:[
+    {n:'איחוד מסמכים',d:'גוררים קבצים, מסדרים לפי סדר, ומקבלים קובץ אחד.'},
+    {n:'מספור נספחים',d:'מסמן כל נספח בגוף הכתב ומייצר תוכן עניינים עם טווחי עמודים.'},
+    {n:'חתימה דיגיטלית',d:'חתימה על המסמך ועל כל נספח, עם חותמת זמן.'},
+    {n:'חיפוש והדגשה',d:'מאתר מונחים בכל החבילה ומדגיש לפני הגשה.'}
   ]};
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cases)return d}catch(e){}const s=seed();localStorage.setItem(KEY,JSON.stringify(s));return s}
@@ -352,9 +446,95 @@ function allEvents(){const out=[];DB.cases.forEach(c=>(c.events||[]).forEach(e=>
 
 function switchTab(t){
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
-  document.getElementById('view-cases').style.display=t==='cases'?'':'none';
-  document.getElementById('view-agenda').style.display=t==='agenda'?'':'none';
+  ['cases','agenda','wa','court','docs'].forEach(v=>{const el=document.getElementById('view-'+v);if(el)el.style.display=(v===t)?'':'none'});
   if(t==='agenda')renderAgenda();
+  if(t==='wa')renderWa();
+  if(t==='court')renderCourt();
+  if(t==='docs')renderDocs();
+}
+
+function renderWa(){
+  const list=document.getElementById('waList');
+  const items=(DB.wa||[]);
+  const order={'דחוף':0,'פנייה חדשה':1,'בירור מועד':2,'בירור מסמך':3,'מסמך חדש':4,'תשלום':5};
+  items.sort((a,b)=>((a.status==='טופל')-(b.status==='טופל'))||((order[a.intent]??9)-(order[b.intent]??9)));
+  list.innerHTML=items.map(w=>`
+    <article class="item">
+      <div class="top"><div class="who">${w.who}</div><div class="tm">${w.tm}</div></div>
+      <div class="msg">${w.msg}</div>
+      <div class="meta">
+        <span class="chip case">${w.caseNum}</span>
+        <span class="chip law">${w.lawyer}</span>
+        <span class="chip ${w.intent==='דחוף'?'hot':''}">${w.intent}</span>
+        <span class="chip ${w.status==='טופל'?'done':w.status==='נותב'?'':'new'}">${w.status}</span>
+        ${w.status!=='טופל'?`<button class="act" onclick="waRoute(${w.id})">נתב ל${w.lawyer.replace('עו"ד ','עו״ד ')} ←</button>`:''}
+      </div>
+    </article>`).join('');
+  document.getElementById('cWa').textContent=items.filter(w=>w.status!=='טופל').length;
+}
+
+function waRoute(id){
+  const w=(DB.wa||[]).find(x=>x.id===id); if(!w)return;
+  w.status='נותב'; save(DB); renderWa();
+  const s=document.getElementById('sheet');
+  s.innerHTML=`<div class="sheet-head"><div class="t">מנותב ל${w.lawyer}</div><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="field"><label>תשובה מוצעת — נשלחת מהמספר העסקי</label><textarea rows="3" id="waReply">${w.reply||''}</textarea></div>
+    <div class="hint" style="font-size:12.5px;color:var(--muted);margin-bottom:12px">הפנייה צורפה לתיק ${w.caseNum} ונרשמה ביומן הטיפול.</div>
+    <button class="btn primary" onclick="waDone(${w.id})">שלח וסמן כטופל</button>`;
+  document.getElementById('ovl').classList.add('on');
+}
+
+function waDone(id){
+  const w=(DB.wa||[]).find(x=>x.id===id); if(w)w.status='טופל';
+  save(DB); closeSheet(); renderWa();
+}
+
+function renderCourt(){
+  const list=document.getElementById('courtList');
+  const items=(DB.court||[]);
+  list.innerHTML=items.map(c=>`
+    <article class="item">
+      <div class="top"><div class="who">${c.caseNum}</div><div class="tm">${c.date} · ${c.tm}</div></div>
+      <div class="msg">${c.gist}</div>
+      <div class="meta">
+        <span class="chip">${c.type}</span>
+        <span class="chip law">${c.lawyer}</span>
+        <span class="chip ${c.status==='חדש'?'new':c.status==='טופל'?'done':''}">${c.status}</span>
+        ${c.status!=='טופל'?`<button class="act" onclick="courtDone(${c.id})">סמן כטופל ←</button>`:''}
+      </div>
+    </article>`).join('');
+  document.getElementById('cCourt').textContent=items.filter(c=>c.status==='חדש').length;
+}
+
+function renderDocs(){
+  document.getElementById('bundle').innerHTML=(DB.bundle||[]).map((it,i)=>{
+    let start=1; for(let k=0;k<i;k++) start+=DB.bundle[k].pages;
+    const end=start+it.pages-1;
+    return `<article class="item"><div class="top"><div class="who">${it.n}</div><div class="tm">עמ׳ ${start}–${end}</div></div>
+      <div class="meta"><span class="chip">${it.pages} עמודים</span>${it.annex?`<span class="chip case">נספח ${it.annex}</span>`:''}</div></article>`;
+  }).join('')+`<div style="margin-top:12px"><button class="btn primary" style="width:auto;padding:11px 22px" onclick="buildPdf()">הפק PDF אחד להגשה</button></div>`;
+  document.getElementById('forms').innerHTML=(DB.forms||[]).map(f=>`
+    <article class="item"><div class="top"><div class="who">${f.n}</div><div class="tm">${f.when}</div></div>
+    <div class="msg" style="margin-bottom:0">${f.d}</div></article>`).join('');
+  document.getElementById('pdftools').innerHTML=(DB.pdftools||[]).map(t=>`
+    <article class="item"><div class="top"><div class="who">${t.n}</div></div>
+    <div class="msg" style="margin-bottom:0">${t.d}</div></article>`).join('');
+}
+
+function buildPdf(){
+  const total=(DB.bundle||[]).reduce((a,b)=>a+b.pages,0);
+  const s=document.getElementById('sheet');
+  s.innerHTML=`<div class="sheet-head"><div class="t">החבילה מוכנה</div><button class="x" onclick="closeSheet()">✕</button></div>
+    <div class="msg" style="font-size:14.5px;line-height:1.8;color:var(--ink-2)">
+    ${DB.bundle.length} מסמכים · ${total} עמודים · תוכן עניינים עם טווחי עמודים · מספור נספחים אוטומטי.<br>
+    <span style="color:var(--muted);font-size:13px">במצב ייצור הקובץ נבנה בתוך השנייה ומוכן להגשה.</span></div>
+    <button class="btn primary" onclick="closeSheet()">סגור</button>`;
+  document.getElementById('ovl').classList.add('on');
+}
+
+function courtDone(id){
+  const c=(DB.court||[]).find(x=>x.id===id); if(!c)return;
+  c.status='טופל'; save(DB); renderCourt();
 }
 
 function render(){
@@ -363,6 +543,10 @@ function render(){
   const cases=DB.cases.filter(c=>!q||[c.num,c.client,c.lawyer,c.field].join(' ').includes(q));
   document.getElementById('cCases').textContent=DB.cases.length;
   document.getElementById('cEvents').textContent=allEvents().length;
+  const waPend=(DB.wa||[]).filter(w=>w.status!=='טופל').length;
+  const ctNew=(DB.court||[]).filter(c=>c.status==='חדש').length;
+  const elWa=document.getElementById('cWa'), elCt=document.getElementById('cCourt');
+  if(elWa)elWa.textContent=waPend; if(elCt)elCt.textContent=ctNew;
   list.innerHTML=cases.length?'':'<div class="empty">לא נמצאו תיקים</div>';
   cases.forEach(c=>{
     const evs=(c.events||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
