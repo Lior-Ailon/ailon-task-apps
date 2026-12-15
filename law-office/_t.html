@@ -1,7 +1,0 @@
-<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">
-<iframe id="f" src="index.html" style="width:1100px;height:1400px;border:0"></iframe>
-<script>
-const errs=[];const f=document.getElementById('f');
-f.onload=()=>{const w=f.contentWindow;w.onerror=(m,s,l)=>errs.push(m+' @'+l);
-setTimeout(()=>{const d=w.document;const out={cases:d.querySelectorAll('.case').length,casesCount:d.getElementById('cCases').textContent,events:d.getElementById('cEvents').textContent,att:d.getElementById('attention').classList.contains('on'),firstCase:d.querySelector('.case .n')?d.querySelector('.case .n').textContent:'none',errs};document.title=JSON.stringify(out);},2500)};
-</script></body></html>
