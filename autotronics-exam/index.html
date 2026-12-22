@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>אוטוטרוניקה — מבחן דיגיטלי · מדע וטכנולוגיה ואבחון</title>
+<meta name="theme-color" content="#0D2440">
+<style>
+:root{--navy:#0D2440;--teal:#0D9488;--teal2:#14B8A6;--paper:#F7F8FA;--ink:#1B1F27;--muted:#6B7280;--line:#DDE2E9;--ok:#0F9D58;--bad:#D93025;--gold:#C9A227}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Heebo","Noto Sans Hebrew",-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
+header{background:linear-gradient(135deg,var(--navy),#163a63);color:#fff;padding:22px 16px 26px;margin-bottom:20px}
+header .in{max-width:760px;margin:0 auto}
+.kicker{font-size:11px;letter-spacing:2px;color:#7FD8CE;font-weight:700;margin-bottom:6px}
+h1{font-size:23px;margin:0 0 4px;letter-spacing:-.3px}
+header p{margin:0;font-size:13px;color:#B9C6D8}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(13,36,64,.04)}
+.card h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
+.lbl{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:7px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.15s}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip small{opacity:.7;font-size:11px}
+.btn{display:block;width:100%;padding:15px;border-radius:12px;border:0;background:var(--teal);color:#fff;font-size:16.5px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:10px}
+.bar{height:6px;background:#E6EAF0;border-radius:99px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.qtext{font-size:18.5px;font-weight:600;line-height:1.45;margin:0 0 16px;color:var(--navy)}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;cursor:pointer;background:#fff;transition:.15s}
+.opt:active{transform:scale(.995)}
+.opt .n{flex:0 0 26px;height:26px;border-radius:8px;background:#EEF2F6;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.opt .tx{flex:1;font-size:15.5px}
+.opt.sel{border-color:var(--navy);background:#F3F6FA}
+.opt.sel .n{background:var(--navy);color:#fff}
+.opt.correct{border-color:var(--ok);background:#EDF9F1}
+.opt.correct .n{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:#FDF0EF}
+.opt.wrong .n{background:var(--bad);color:#fff}
+.opt.locked{cursor:default}
+.fb{border-radius:12px;padding:14px;margin-top:14px;font-size:14.5px;line-height:1.55}
+.fb.ok{background:#EDF9F1;border:1px solid #BFE6CB}
+.fb.bad{background:#FDF0EF;border:1px solid #F2C9C5}
+.fb b{display:block;margin-bottom:5px;font-size:14px}
+.fb.ok b{color:var(--ok)}
+.fb.bad b{color:var(--bad)}
+.score{text-align:center;padding:26px 10px}
+.score .big{font-size:52px;font-weight:800;color:var(--navy);line-height:1}
+.score .sub{color:var(--muted);font-size:14px;margin-top:6px}
+.rowbtns{display:flex;gap:10px;margin-top:14px}
+.rowbtns .btn{margin-top:0}
+.tag{display:inline-block;font-size:11.5px;background:#EEF2F6;color:#44506B;border-radius:6px;padding:3px 9px;margin-bottom:10px}
+.hide{display:none}
+.small{font-size:12.5px;color:var(--muted)}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev:first-child{border-top:0}
+.rev .qq{font-weight:600;font-size:14.5px;margin-bottom:5px}
+.rev .aa{font-size:13.5px;color:var(--ok)}
+.rev .yy{font-size:13px;color:var(--bad)}
+.rev .ww{font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="kicker">הנדסאי רכב · מה"ט</div>
+  <h1>אוטוטרוניקה — מבחן דיגיטלי</h1>
+  <p>מדע וטכנולוגיה ואבחון · מאגר שאלות עם תשובות והסברים</p>
+</div></header>
+
+<div class="wrap">
+
+<div id="home">
+  <div class="card">
+    <h2>בחר נושא</h2>
+    <div class="chips" id="topics"></div>
+  </div>
+  <div class="card">
+    <h2>כמה שאלות</h2>
+    <div class="chips" id="counts"></div>
+  </div>
+  <div class="card">
+    <h2>מצב</h2>
+    <div class="chips" id="modes">
+      <button class="chip on" data-mode="practice">תרגול <small>· משוב מיידי</small></button>
+      <button class="chip" data-mode="exam">מבחן <small>· ציון בסוף</small></button>
+    </div>
+  </div>
+  <button class="btn" id="start">התחל</button>
+  <p class="small" style="text-align:center;margin-top:14px" id="pool"></p>
+</div>
+
+<div id="quiz" class="hide">
+  <div class="meta"><span id="pos"></span><span id="sc"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="tag" id="tag"></div>
+  <p class="qtext" id="qtext"></p>
+  <div id="opts"></div>
+  <div id="fb"></div>
+  <div class="rowbtns"><button class="btn hide" id="next">הבא</button></div>
+</div>
+
+<div id="result" class="hide">
+  <div class="card score">
+    <div class="big" id="pct">0%</div>
+    <div class="sub" id="scoredetail"></div>
+  </div>
+  <div class="card"><h2>סקירת טעויות</h2><div id="review"></div></div>
+  <div class="rowbtns">
+    <button class="btn" id="again">מבחן חדש</button>
+    <button class="btn ghost" id="home2">חזרה</button>
+  </div>
+</div>
+
+</div>
+
+<script src="questions.js"></script>
+<script>
+const ALL = QUESTIONS;
+let state = {topic:'all', count:20, mode:'practice', list:[], i:0, ans:[], done:false};
+
+const $ = s => document.querySelector(s);
+const TOPICS = [...new Set(ALL.map(q=>q.t))];
+
+function buildHome(){
+  const tc = $('#topics'); tc.innerHTML='';
+  const mk=(label,cnt,val)=>{
+    const b=document.createElement('button');
+    b.className='chip'+(state.topic===val?' on':'');
+    b.innerHTML=label+(cnt!==null?` <small>· ${cnt}</small>`:'');
+    b.onclick=()=>{state.topic=val;buildHome();};
+    tc.appendChild(b);
+  };
+  mk('הכל',ALL.length,'all');
+  TOPICS.forEach(t=>mk(t,ALL.filter(q=>q.t===t).length,t));
+
+  const cc=$('#counts'); cc.innerHTML='';
+  [10,20,40,'all'].forEach(n=>{
+    const b=document.createElement('button');
+    b.className='chip'+(state.count===n?' on':'');
+    b.textContent = n==='all'?'הכל':n;
+    b.onclick=()=>{state.count=n;buildHome();};
+    cc.appendChild(b);
+  });
+
+  document.querySelectorAll('#modes .chip').forEach(b=>{
+    b.classList.toggle('on',b.dataset.mode===state.mode);
+    b.onclick=()=>{state.mode=b.dataset.mode;buildHome();};
+  });
+
+  const pool = poolList();
+  $('#pool').textContent = `זמינות ${pool.length} שאלות עם תשובות`;
+  $('#start').disabled = pool.length===0;
+}
+
+function poolList(){
+  let p = state.topic==='all'?ALL.slice():ALL.filter(q=>q.t===state.topic);
+  return p;
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function start(){
+  let p = shuffle(poolList().slice());
+  const n = state.count==='all'?p.length:Math.min(state.count,p.length);
+  state.list = p.slice(0,n);
+  state.i=0; state.ans=[]; state.done=false;
+  $('#home').classList.add('hide');
+  $('#result').classList.add('hide');
+  $('#quiz').classList.remove('hide');
+  render();
+}
+
+function render(){
+  const q = state.list[state.i];
+  $('#pos').textContent = `שאלה ${state.i+1} מתוך ${state.list.length}`;
+  const answered = state.ans.filter(a=>a!==null).length;
+  $('#sc').textContent = state.mode==='practice' ? (answered?`נענו ${answered}`:'') : '';
+  $('#prog').style.width = ((state.i)/state.list.length*100)+'%';
+  $('#tag').textContent = q.t;
+  $('#qtext').textContent = q.q;
+  $('#fb').innerHTML='';
+  $('#next').classList.add('hide');
+  const box=$('#opts'); box.innerHTML='';
+  q.o.forEach((txt,idx)=>{
+    const d=document.createElement('div');
+    d.className='opt';
+    d.innerHTML=`<div class="n">${'אבגדה'[idx]||idx+1}</div><div class="tx">${txt}</div>`;
+    d.onclick=()=>choose(idx,d);
+    box.appendChild(d);
+  });
+}
+
+function choose(idx,el){
+  const q=state.list[state.i];
+  if(state.ans[state.i]!==undefined && state.ans[state.i]!==null) return;
+  state.ans[state.i]=idx;
+  if(state.mode==='practice'){
+    document.querySelectorAll('.opt').forEach((o,k)=>{
+      o.classList.add('locked'); o.onclick=null;
+      if(k===q.c) o.classList.add('correct');
+      else if(k===idx) o.classList.add('wrong');
+    });
+    const ok = idx===q.c;
+    $('#fb').innerHTML = `<div class="fb ${ok?'ok':'bad'}"><b>${ok?'תשובה נכונה':'לא מדויק'}</b>${
+      ok ? q.w : `התשובה הנכונה: <b style="display:inline">${q.o[q.c]}</b><br>${q.w}`
+    }</div>`;
+    $('#next').classList.remove('hide');
+    $('#next').textContent = state.i===state.list.length-1?'לסיכום':'הבא';
+  } else {
+    el.classList.add('sel');
+    setTimeout(nextQ,220);
+  }
+}
+
+function nextQ(){
+  if(state.i===state.list.length-1) return finish();
+  state.i++; render();
+}
+
+function finish(){
+  $('#quiz').classList.add('hide');
+  $('#result').classList.remove('hide');
+  let ok=0; const wrong=[];
+  state.list.forEach((q,i)=>{
+    if(state.ans[i]===q.c) ok++;
+    else wrong.push({q,i});
+  });
+  const pct = Math.round(ok/state.list.length*100);
+  $('#pct').textContent = pct+'%';
+  $('#pct').style.color = pct>=80?'var(--ok)':pct>=60?'var(--gold)':'var(--bad)';
+  $('#scoredetail').textContent = `${ok} נכונות מתוך ${state.list.length}`;
+  const r=$('#review'); r.innerHTML='';
+  if(!wrong.length){ r.innerHTML='<p class="small">אין טעויות. עבודה מצוינת.</p>'; }
+  wrong.forEach(({q,i})=>{
+    const d=document.createElement('div'); d.className='rev';
+    d.innerHTML=`<div class="qq">${q.q}</div>
+      <div class="aa">✓ ${q.o[q.c]}</div>
+      ${state.ans[i]!=null?`<div class="yy">✗ בחרת: ${q.o[state.ans[i]]}</div>`:'<div class="yy">✗ לא נענה</div>'}
+      <div class="ww">${q.w}</div>`;
+    r.appendChild(d);
+  });
+}
+
+$('#start').onclick=start;
+$('#next').onclick=nextQ;
+$('#again').onclick=()=>{$('#result').classList.add('hide');$('#home').classList.remove('hide');buildHome();};
+$('#home2').onclick=()=>{$('#result').classList.add('hide');$('#home').classList.remove('hide');buildHome();};
+
+buildHome();
+</script>
+</body>
+</html>
