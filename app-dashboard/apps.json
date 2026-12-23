@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-16",
- "total": 63,
+ "generated": "2026-12-23",
+ "total": 64,
  "categories": [
   "עסקים",
   "פוראטוס",
@@ -1053,6 +1053,22 @@
    "updated": "2026-12-10",
    "sizeKB": null,
    "children": []
+  },
+  {
+   "slug": "autotronics-exam",
+   "name": "אוטוטרוניקה — מבחן דיגיטלי · מדע וטכנולוגיה ואבחון",
+   "icon": "✨",
+   "cat": "ילדים ולמידה",
+   "status": "live",
+   "statusLabel": "פעיל",
+   "desc": "אוטוטרוניקה — מבחן דיגיטלי · מדע וטכנולוגיה ואבחון — נוסף אוטומטית לדשבורד.",
+   "desc2": "",
+   "url": "https://lior-ailon.github.io/ailon-task-apps/autotronics-exam/",
+   "local": "autotronics-exam/index.html",
+   "updated": "2026-12-22",
+   "sizeKB": null,
+   "children": [],
+   "auto": true
   }
  ]
 }
