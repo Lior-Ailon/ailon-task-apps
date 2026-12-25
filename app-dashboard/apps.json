@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-23",
- "total": 64,
+ "generated": "2026-12-25",
+ "total": 65,
  "categories": [
   "עסקים",
   "פוראטוס",
@@ -1066,6 +1066,22 @@
    "url": "https://lior-ailon.github.io/ailon-task-apps/autotronics-exam/",
    "local": "autotronics-exam/index.html",
    "updated": "2026-12-22",
+   "sizeKB": null,
+   "children": [],
+   "auto": true
+  },
+  {
+   "slug": "meda-tech-quiz",
+   "name": "מדע וטכנולוגיה — משחקון שאלות",
+   "icon": "✨",
+   "cat": "עסקים",
+   "status": "live",
+   "statusLabel": "פעיל",
+   "desc": "מדע וטכנולוגיה — משחקון שאלות — נוסף אוטומטית לדשבורד.",
+   "desc2": "",
+   "url": "https://lior-ailon.github.io/ailon-task-apps/meda-tech-quiz/",
+   "local": "meda-tech-quiz/index.html",
+   "updated": "2026-12-24",
    "sizeKB": null,
    "children": [],
    "auto": true
