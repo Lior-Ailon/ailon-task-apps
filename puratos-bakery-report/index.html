@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="4.5">
+<meta name="version" content="4.6">
 <title>Puratos · דוח ניסויים — תחום הלחמים v4.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,6 +201,18 @@ textarea { resize:vertical; min-height:70px; }
 .print-title { display:none; }
 body:not(.pat-mode) .onlyPat{display:none!important}
 body.pat-mode .onlyBakery{display:none!important}
+
+/* ===== ייצוא PDF: אותה התנהגות כמו הדפסה ===== */
+body.pdf-export .actions, body.pdf-export .header-nav, body.pdf-export .add-btn,
+body.pdf-export .remove-btn, body.pdf-export .copy-btn, body.pdf-export .unlock-row,
+body.pdf-export .footer-note, body.pdf-export .view-toggle, body.pdf-export .exp-tabs,
+body.pdf-export #addAnnex, body.pdf-export .modal-backdrop, body.pdf-export .success-msg,
+body.pdf-export #annexContent { display:none !important; }
+body.pdf-export .card { box-shadow:none; border:1px solid #cbd5e1; }
+body.pdf-export .print-title { display:block !important; }
+body.pdf-export .ingredient-row .ing-pct, body.pdf-export .ing-headers .ing-pct { display:none !important; }
+body.pdf-export input, body.pdf-export textarea, body.pdf-export select { border:1px solid #cbd5e1; background:#fff; }
+body.pdf-export { background:#fff; }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -474,6 +486,7 @@ body.pat-mode .onlyBakery{display:none!important}
 
 <script src="./jszip.min.js?v=4.5"></script>
 <script src="./xlsx-export.js?v=4.5"></script>
+<script src="./html2pdf.bundle.min.js?v=4.6"></script>
 <script>
 // ===== Constants =====
 const INGREDIENTS=['מים','גלוקוז','דקסטרוזה מונוהידרט','קונספי לי','תמצית ליים','CMC סודיום','אבקת אפור','פוליול','קרופלוס','קמח 90% טחון','קמח 70% טחון','קמח קשה','קמח כוסמין','קמח שיבולת שוער','קמח מלא','קמח רך','Nutralys W','קסנתן גום','שמן פלמה','OVAM 25','GMS 90','SSL3000 Puratos','SC200 ספיר','C-75','P95','Magnasweet','מלטיטול','שמרים טריים','שמרים יבשים','מלח','סוכר','שמן','חמאה','חלב','ביצים','אחר'];
@@ -1061,6 +1074,7 @@ function confirmSaveAs(){
   currentReportId=null;
   closeSaveAs();
   doSave('draft','העותק נשמר ✓',{push:true});
+  exportBothFormats(name.trim());
 }
 
 function doSave(status,msg,opts){
@@ -1116,7 +1130,76 @@ function updateStatusBadge(status){
   b.className='status-badge '+(status==='submitted'?'status-submitted':'status-draft');
 }
 
-// ===== Excel Export =====
+// ===== ייצוא קבצים: PDF נעול + Excel =====
+function safeFileName(report,ext){
+  const base=(report.projectName||'דוח_ניסוי').replace(/[^\w\u0590-\u05FF\- ]/g,'').trim().replace(/\s+/g,'_');
+  return base+'_'+(report.execDate||'')+'.'+ext;
+}
+
+async function buildExcelBlob(report){
+  const kind=document.getElementById('excelTemplate').value;
+  const response=await fetch(`./templates/${kind}.xlsx?v=4.6`);
+  if(!response.ok)throw new Error('לא ניתן לטעון תבנית Excel');
+  return await BakeryXlsxExporter.build(await response.arrayBuffer(),report,kind);
+}
+
+function downloadBlob(blob,filename){
+  const link=document.createElement('a');
+  const url=URL.createObjectURL(blob);
+  link.href=url;link.download=filename;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+async function exportExcelFile(report){
+  const blob=await buildExcelBlob(report);
+  downloadBlob(blob,safeFileName(report,'xlsx'));
+}
+
+// PDF של הטופס כפי שהוא — קובץ לקריאה בלבד שאי אפשר לערוך בו את הניסוי
+async function exportPdf(report){
+  if(!window.html2pdf)throw new Error('ספריית PDF לא נטענה');
+  const root=document.getElementById('formView');
+  if(!root)throw new Error('לא נמצא טופס לייצוא');
+  document.body.classList.add('pdf-export');
+  // ממתינים לפריסה אחרי הסתרת הכפתורים
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  await new Promise(r=>setTimeout(r,250));
+  const opt={
+    margin:[8,8,10,8],
+    filename:safeFileName(report,'pdf'),
+    image:{type:'jpeg',quality:0.96},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollY:0},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+    pagebreak:{mode:['css','legacy'],avoid:['.card']}
+  };
+  try{
+    await html2pdf().set(opt).from(root).save();
+  }finally{
+    document.body.classList.remove('pdf-export');
+  }
+}
+
+// שמירה בשם => שני קבצים: PDF (לא ניתן לעריכה) + Excel (לעריכה)
+async function exportBothFormats(name){
+  const m=document.getElementById('successMsg');
+  try{
+    const report=collectData('draft');
+    if(name)report.projectName=name;
+    m.innerHTML='מכין PDF ו-Excel...';m.classList.add('show');
+    await exportPdf(report);
+    await new Promise(r=>setTimeout(r,700));
+    await exportExcelFile(report);
+    m.innerHTML='✓ הורדו שני קבצים:<br>🔒 PDF — לקריאה בלבד, אי אפשר לערוך את הניסוי<br>✏️ Excel — לעריכה';
+    m.classList.add('show');
+    setTimeout(()=>m.classList.remove('show'),9000);
+  }catch(error){
+    m.innerHTML='⚠️ ייצוא קבצים: '+(error.message||'נכשל');
+    m.classList.add('show');
+    setTimeout(()=>m.classList.remove('show'),6000);
+  }
+}
+
 async function exportExcel(){
   const button=document.getElementById('exportExcelButton');
   const status=document.getElementById('excelExportStatus');
@@ -1125,16 +1208,7 @@ async function exportExcel(){
   status.textContent='מכין את הקובץ...';
   try{
     const report=collectData('draft'); // Export must not submit or modify the report.
-    const response=await fetch(`./templates/${kind}.xlsx?v=4.5`);
-    if(!response.ok)throw new Error('לא ניתן לטעון את תבנית Excel');
-    const blob=await BakeryXlsxExporter.build(await response.arrayBuffer(),report,kind);
-    const link=document.createElement('a');
-    const url=URL.createObjectURL(blob);
-    link.href=url;
-    link.download=(report.projectName||'דוח_ניסוי').replace(/[^\w\u0590-\u05FF\- ]/g,'').trim().replace(/\s+/g,'_')+'_'+(report.execDate||'')+'.xlsx';
-    document.body.appendChild(link);
-    link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    await exportExcelFile(report);
     status.textContent='הקובץ הוכן לפי תבנית '+kind+'. פרטים ללא שדה בתבנית נשמרו בעמודות P:Q מחוץ לאזור ההדפסה.'+(report.photos?.length ? ' התמונות אינן מוטמעות בקובץ Excel.' : '');
   }catch(error){
     status.textContent=error.message || 'הייצוא נכשל, נסו שוב.';
