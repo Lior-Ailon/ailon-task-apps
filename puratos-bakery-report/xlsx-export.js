@@ -152,7 +152,7 @@
         if(text(ing.name) && typeof ing.weighed==='boolean') extras.push([`ניסוי ${i}: ${text(ing.name)} (חומר משתנה) נשקל`,ing.weighed?'כן':'לא']);
       }
       for(const [rowIndex,row] of (v.bakingAnnex?.rows||[]).entries()){
-        const detail=[text(row.ingredient),text(row.quantity),text(row.unit),text(row.notes)].filter(Boolean).join(' | ');
+        const detail=[text(row.ingredient),text(row.quantity),text(row.unit),text(row.notes),row.photo?'כולל תמונה':''].filter(Boolean).join(' | ');
         if(detail)extras.push([`ניסוי ${i}: נספח הרכב שורה ${rowIndex+1}`,detail]);
       }
     }
