@@ -1063,8 +1063,13 @@ async function pushToSharepoint(reportId,data,htmlContent){
       body:JSON.stringify({reportId,kind,xlsxBase64:b64,photos:data.photos||[],report:data,htmlContent:htmlContent||''})});
     const qj=await q.json().catch(()=>({}));
     if(!qj||!qj.success) return {ok:false,error:(qj&&qj.error)||'יצירת קובץ האקסל נכשלה'};
-    const s=await fetch(API_BASE+'/bakerySharepointSync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const s=await fetch(API_BASE+'/bakerySharepointSync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reportId})});
     const sj=await s.json().catch(()=>({}));
+    // דיווח על השורה של הדוח הזה בלבד, לא על שורה של דוח אחר בתור
+    const mine=sj&&sj.mine?sj.mine:null;
+    if(mine&&mine.ok) return {ok:true,folder:mine.folder,file:mine.file,html:mine.html||'',renamed:!!mine.renamed,webUrl:mine.webUrl||''};
+    if(mine&&mine.pending) return {ok:false,error:'ההעלאה עדיין מתבצעת ברקע. היא תישלח לבד כשהקובץ יתפנה.'};
+    if(mine&&mine.error) return {ok:false,error:mine.error};
     const hit=(sj.results||[]).find(x=>x.ok);
     if(hit) return {ok:true,folder:hit.folder,file:hit.file,html:hit.html||'',renamed:!!hit.renamed,webUrl:hit.webUrl||''};
     const err=(sj.results||[]).map(x=>x.error).filter(Boolean)[0];
