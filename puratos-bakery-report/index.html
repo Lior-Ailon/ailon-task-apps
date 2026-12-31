@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="4.7">
-<title>Puratos · דוח ניסויים — תחום הלחמים v4.9</title>
+<meta name="version" content="5.0">
+<title>Puratos · דוח ניסויים — תחום הלחמים v5.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,6 +34,12 @@ body { font-family:'Heebo',sans-serif; background:var(--gray-100); color:var(--g
 .header-nav { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--gray-100); }
 .nav-btn { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid var(--gray-200); background:#fff; color:var(--gray-600); transition:all 0.2s; font-family:inherit; }
 .nav-btn:hover { border-color:var(--puratos-red); color:var(--puratos-red); }
+.nav-new { background:var(--green); color:#fff; border-color:var(--green); }
+.nav-new:hover { background:#15803d; color:#fff; border-color:#15803d; }
+.fab-new { position:fixed; top:12px; right:12px; z-index:9990; padding:10px 16px; border-radius:999px; border:none; background:var(--green); color:#fff; font:700 14px Heebo,sans-serif; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer; }
+.fab-new:hover { background:#15803d; }
+body.pdf-export .fab-new { display:none!important; }
+@media print { .fab-new { display:none!important; } }
 .nav-btn.active { background:var(--puratos-red); color:#fff; border-color:var(--puratos-red); }
 .header-meta { display:flex; gap:24px; margin-top:12px; padding-top:10px; border-top:1px solid var(--gray-100); align-items:center; flex-wrap:wrap; }
 .header-meta-item { display:flex; align-items:center; gap:8px; font-size:13px; }
@@ -234,9 +240,9 @@ body.pdf-export { background:#fff; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Puratos · דו">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="description" content="Puratos · דוח ניסויים — תחום הלחמים v4.9">
-<meta property="og:title" content="Puratos · דוח ניסויים — תחום הלחמים v4.9">
-<meta property="og:description" content="Puratos · דוח ניסויים — תחום הלחמים v4.9">
+<meta name="description" content="Puratos · דוח ניסויים — תחום הלחמים v5.0">
+<meta property="og:title" content="Puratos · דוח ניסויים — תחום הלחמים v5.0">
+<meta property="og:description" content="Puratos · דוח ניסויים — תחום הלחמים v5.0">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
@@ -260,6 +266,7 @@ body.pdf-export { background:#fff; }
     </div>
   </div>
   <div class="header-nav">
+    <button class="nav-btn nav-new" onclick="newReport()" id="navNew" title="פתיחת טופס ניסוי חדש וריק">➕ טופס חדש</button>
     <button class="nav-btn active" onclick="showForm()" id="navForm">📝 טופס ניסוי</button>
     <button class="nav-btn" onclick="showDashboard()" id="navDash">📊 דוחות שמורים</button>
     <button class="nav-btn" onclick="showDrafts()" id="navDrafts">📝 ריכוז טיוטות</button>
@@ -283,6 +290,7 @@ body.pdf-export { background:#fff; }
   </div>
 </div>
 
+<button class="fab-new" onclick="newReport()" aria-label="פתיחת טופס חדש">➕ טופס חדש</button>
 <div class="print-title" id="printTitle">דוח ניסויים — תחום הלחמים (Bakery R&D)</div>
 <div class="success-msg" id="successMsg"></div>
 
@@ -459,7 +467,8 @@ body.pdf-export { background:#fff; }
 
   <!-- Actions -->
   <div class="actions">
-    <button class="btn btn-secondary" onclick="saveDraft()">💾 שמור טיוטה</button>
+    <button class="btn btn-green" id="saveBtn" onclick="saveExisting()" style="display:none">💾 שמור</button>
+    <button class="btn btn-secondary" id="draftBtn" onclick="saveDraft()">💾 שמור טיוטה</button>
     <button class="btn btn-secondary" onclick="saveAsReport()">📋 שמירה בשם</button>
     <button class="btn btn-green" onclick="submitReport()">✓ הגש דו"ח</button>
     <div class="export-template"><label for="targetFolder">תיקיית יעד (SharePoint)</label>
@@ -480,7 +489,7 @@ body.pdf-export { background:#fff; }
     <button class="btn btn-secondary" onclick="window.print()">🖨️ הדפסה</button>
     <button class="btn btn-secondary" onclick="clearForm()">🗑️ נקה</button>
   </div>
-  <div class="footer-note">Puratos Israel · R&D Bakery · דוח ניסויים דיגיטלי v4.9</div>
+  <div class="footer-note">Puratos Israel · R&D Bakery · דוח ניסויים דיגיטלי v5.0</div>
 </div>
 
 <!-- ============ DASHBOARD VIEW ============ -->
@@ -1043,21 +1052,21 @@ function collectData(status){
 }
 
 // ===== SharePoint R&D sync (background) =====
-async function pushToSharepoint(reportId,data){
+async function pushToSharepoint(reportId,data,htmlContent){
   try{
     const kind=document.getElementById('excelTemplate')?.value||'bakery';
-    const tpl=await fetch(`./templates/${kind}.xlsx?v=4.9`);
+    const tpl=await fetch(`./templates/${kind}.xlsx?v=5.0`);
     if(!tpl.ok) return {ok:false,error:'תבנית האקסל לא נמצאה'};
     const blob=await BakeryXlsxExporter.build(await tpl.arrayBuffer(),data,kind);
     const b64=await new Promise(done=>{const fr=new FileReader();fr.onload=()=>done(fr.result.split(',')[1]);fr.readAsDataURL(blob);});
     const q=await fetch(API_BASE+'/bakeryReportSync',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({reportId,kind,xlsxBase64:b64,photos:data.photos||[],report:data})});
+      body:JSON.stringify({reportId,kind,xlsxBase64:b64,photos:data.photos||[],report:data,htmlContent:htmlContent||''})});
     const qj=await q.json().catch(()=>({}));
     if(!qj||!qj.success) return {ok:false,error:(qj&&qj.error)||'יצירת קובץ האקסל נכשלה'};
     const s=await fetch(API_BASE+'/bakerySharepointSync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     const sj=await s.json().catch(()=>({}));
     const hit=(sj.results||[]).find(x=>x.ok);
-    if(hit) return {ok:true,folder:hit.folder,file:hit.file,webUrl:hit.webUrl||''};
+    if(hit) return {ok:true,folder:hit.folder,file:hit.file,html:hit.html||'',renamed:!!hit.renamed,webUrl:hit.webUrl||''};
     const err=(sj.results||[]).map(x=>x.error).filter(Boolean)[0];
     return {ok:false,error:err||(sj.error||'ההעלאה ל-SharePoint לא הושלמה')};
   }catch(e){return {ok:false,error:String(e&&e.message||e)};}
@@ -1093,14 +1102,33 @@ function syncFolderToTemplate(){
     sel.value = kind==='patisserie' ? 'Patisserie' : 'Bakery';
   }catch(e){}
 }
-function saveDraft(){doSave('draft','הטיוטה נשמרה ✓',{push:true});}
+// דוח קיים (כבר נשמר/הוגש) — "שמור" מעדכן אותו במקומו ובאותו קובץ ב-SharePoint, בלי להוריד קבצים
+let loadedStatus='draft';
+function refreshSaveButtons(){
+  const existing=!!currentReportId&&loadedStatus==='submitted';
+  const sb=document.getElementById('saveBtn'),db=document.getElementById('draftBtn');
+  if(sb)sb.style.display=existing?'':'none';
+  if(db)db.style.display=existing?'none':'';
+}
+function saveExisting(){doSave(loadedStatus==='submitted'?'submitted':'draft','הדוח עודכן ✓',{push:true,liveForm:true});}
+function newReport(){
+  const dirty=(val('projectName')||val('expPurpose')||val('conclusions')).trim();
+  if(dirty&&!confirm('לפתוח טופס חדש וריק?\nשינויים שלא נשמרו בטופס הנוכחי יאבדו.'))return;
+  clearForm(true);
+  loadedStatus='draft';
+  refreshSaveButtons();
+  showForm();
+  window.scrollTo({top:0,behavior:'smooth'});
+  showMsg('נפתח טופס חדש ✓',2000);
+}
+function saveDraft(){doSave('draft','הטיוטה נשמרה ✓',{push:true,liveForm:true});}
 function submitReport(){
   const missing=[];
   if(!val('projectName').trim())missing.push('שם הפרויקט');
   if(!val('expPurpose').trim())missing.push('מטרת הניסוי');
   if(!val('conclusions').trim())missing.push('מסקנות');
   if(missing.length){alert('לפני הגשת הדו"ח הסופי יש למלא את שדות החובה:\n\n• '+missing.join('\n• '));return;}
-  doSave('submitted','הדו"ח הוגש ✓',{push:true});
+  doSave('submitted','הדו"ח הוגש ✓',{push:true,liveForm:true});
 }
 async function saveAsReport(){
   const current=val('projectName')||'';
@@ -1122,7 +1150,7 @@ function confirmSaveAs(){
   if(folder){tf.value=folder;tf.dataset.manual='1';}
   currentReportId=null;
   closeSaveAs();
-  doSave('draft','העותק נשמר ✓',{push:true});
+  doSave('draft','העותק נשמר ✓',{push:true,liveForm:true});
   exportBothFormats(name.trim());
 }
 
@@ -1143,13 +1171,15 @@ function doSave(status,msg,opts){
   .then(res=>{
     if(res.success){
       currentReportId=res.id;
+      loadedStatus=status;
+      refreshSaveButtons();
       lockApprovedFields();
       updateStatusBadge(status);
       if(opts.push){
         m.textContent='שומר ב-SharePoint...';m.classList.add('show');
-        pushToSharepoint(res.id,data).then(r=>{
+        pushToSharepoint(res.id,data,(opts.liveForm?buildLiveFormHtml(data,res.id):(opts.html||''))).then(r=>{
           if(r.ok){
-            m.innerHTML=(msg||'נשמר ✓')+'<br>☁️ SharePoint · '+esc(r.folder)+'/'+esc(r.file);
+            m.innerHTML=(msg||'נשמר ✓')+'<br>☁️ SharePoint · '+esc(r.folder)+'/'+esc(r.file)+(r.html?'<br>📄 הטופס הדיגיטלי: '+esc(r.html):'')+(r.renamed?'<br>⚠️ הקובץ המקורי היה נעול (פתוח), נשמר בשם חדש עם שעה':'');
             m.classList.add('show');
             setTimeout(()=>m.classList.remove('show'),8000);
           }else{
@@ -1187,7 +1217,7 @@ function safeFileName(report,ext){
 
 async function buildExcelBlob(report){
   const kind=document.getElementById('excelTemplate').value;
-  const response=await fetch(`./templates/${kind}.xlsx?v=4.9`);
+  const response=await fetch(`./templates/${kind}.xlsx?v=5.0`);
   if(!response.ok)throw new Error('לא ניתן לטעון תבנית Excel');
   return await BakeryXlsxExporter.build(await response.arrayBuffer(),report,kind);
 }
@@ -1256,6 +1286,25 @@ function staticValueFor(el){
     return opt?opt.textContent.trim():'';
   }
   return el.textContent||'';
+}
+
+// קובץ ה"טופס הדיגיטלי" לשמירה ב-SharePoint: נפתח בדפדפן ישר לטופס החי של הדוח (ניתן להמשיך לעבוד עליו)
+function buildLiveFormHtml(report,reportId){
+  const base=location.origin+location.pathname.replace(/[^/]*$/,'');
+  const url=base+'?report='+encodeURIComponent(reportId||'');
+  const name=String(report.projectName||'דוח ניסוי').replace(/[<>&"]/g,'');
+  return '<!DOCTYPE html>\n<html lang="he" dir="rtl"><head><meta charset="utf-8">'
+    +'<meta name="viewport" content="width=device-width, initial-scale=1">'
+    +'<title>'+name+'</title>'
+    +'<meta http-equiv="refresh" content="0;url='+url+'">'
+    +'<style>body{font-family:Heebo,Arial,sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;direction:rtl}'
+    +'.c{background:#fff;border-radius:16px;padding:28px 32px;box-shadow:0 8px 30px rgba(0,0,0,.12);text-align:center;max-width:420px}'
+    +'a.b{display:inline-block;margin-top:14px;background:#CC092F;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700}</style></head><body>'
+    +'<div class="c"><div style="font-size:13px;color:#64748b">Puratos · דוח ניסויים</div>'
+    +'<h2 style="margin:8px 0">'+name+'</h2>'
+    +'<div style="color:#475569;font-size:14px">פותח את הטופס הדיגיטלי...</div>'
+    +'<a class="b" href="'+url+'">פתיחת הטופס הדיגיטלי</a></div>'
+    +'<script>location.replace('+JSON.stringify(url)+')<\/script></body></html>';
 }
 
 function buildStandaloneHtml(report){
@@ -1512,6 +1561,8 @@ async function loadReport(id){
   }catch(e){}
   
   updateStatusBadge(r.status||r.data?.status||'draft');
+  loadedStatus=(r.status||r.data?.status||'draft');
+  refreshSaveButtons();
   renderFixedIngs();
   renderVarIngs(1);
   renderVarConditions(1);
@@ -1543,8 +1594,8 @@ function unlockApprovedFields(){
   document.getElementById('unlockRow').style.display='none';
 }
 
-function clearForm(){
-  if(!confirm('האם לנקות את כל הטופס?'))return;
+function clearForm(silent){
+  if(silent!==true&&!confirm('האם לנקות את כל הטופס?'))return;
   document.querySelectorAll('input,textarea,select').forEach(el=>{if(el.type!=='button'&&el.type!=='checkbox')el.value='';});
   document.querySelectorAll('input[type=checkbox]').forEach(el=>el.checked=false);
   document.querySelectorAll('#tagsContainer .tag').forEach(el=>el.classList.remove('active'));
@@ -1577,6 +1628,8 @@ function clearForm(){
   document.getElementById('updateDate').readOnly=true;
   document.getElementById('unlockRow').style.display='none';
   updateStatusBadge('draft');
+  loadedStatus='draft';
+  if(typeof refreshSaveButtons==='function')refreshSaveButtons();
 }
 
 // ===== Init =====
@@ -1591,6 +1644,15 @@ renderVarConditions(1);
 renderExpNumbersStrip();
 updateWeighingBadge();
 renderAnnex(1);
+
+// ===== פתיחת דוח ישירות בטופס הדיגיטלי מקישור (?report=ID) — קובץ ה-HTML בתיקיית "טפסים" ב-SharePoint =====
+(async function openFromLink(){
+  try{
+    const id=new URLSearchParams(location.search).get('report');
+    if(!id)return;
+    await loadReport(id);
+  }catch(e){}
+})();
 </script>
 <div id="ailon-loading-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity 0.3s;"><div style="text-align:center;"><div style="width:40px;height:40px;border:4px solid #CC092F;border-top-color:transparent;border-radius:50%;animation:ailon-spin 1s linear infinite;margin:0 auto 12px;"></div><p style="color:#CC092F;font-family:Heebo,sans-serif;font-weight:600;font-size:14px;">טוען...</p></div></div>
 <style>@keyframes ailon-spin{to{transform:rotate(360deg)}}</style>
