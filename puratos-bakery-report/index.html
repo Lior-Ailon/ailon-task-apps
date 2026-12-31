@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="version" content="5.0">
-<title>Puratos · דוח ניסויים — תחום הלחמים v5.0</title>
+<meta name="version" content="5.2">
+<title>Puratos · דוח ניסויים — תחום הלחמים v5.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,6 +34,7 @@ body { font-family:'Heebo',sans-serif; background:var(--gray-100); color:var(--g
 .header-nav { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; padding-top:10px; border-top:1px solid var(--gray-100); }
 .nav-btn { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid var(--gray-200); background:#fff; color:var(--gray-600); transition:all 0.2s; font-family:inherit; }
 .nav-btn:hover { border-color:var(--puratos-red); color:var(--puratos-red); }
+.nav-back { background:#fff; color:var(--gray-700); }
 .nav-new { background:var(--green); color:#fff; border-color:var(--green); }
 .nav-new:hover { background:#15803d; color:#fff; border-color:#15803d; }
 .fab-new { position:fixed; top:12px; right:12px; z-index:9990; padding:10px 16px; border-radius:999px; border:none; background:var(--green); color:#fff; font:700 14px Heebo,sans-serif; box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer; }
@@ -240,9 +241,9 @@ body.pdf-export { background:#fff; }
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Puratos · דו">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="description" content="Puratos · דוח ניסויים — תחום הלחמים v5.0">
-<meta property="og:title" content="Puratos · דוח ניסויים — תחום הלחמים v5.0">
-<meta property="og:description" content="Puratos · דוח ניסויים — תחום הלחמים v5.0">
+<meta name="description" content="Puratos · דוח ניסויים — תחום הלחמים v5.2">
+<meta property="og:title" content="Puratos · דוח ניסויים — תחום הלחמים v5.2">
+<meta property="og:description" content="Puratos · דוח ניסויים — תחום הלחמים v5.2">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <link rel="stylesheet" href="../_shared/ailon-design.css?v=1">
@@ -266,6 +267,7 @@ body.pdf-export { background:#fff; }
     </div>
   </div>
   <div class="header-nav">
+    <button class="nav-btn nav-back" onclick="goBack()" id="navBack" title="חזרה למסך הקודם" aria-label="אחורה">➡️ אחורה</button>
     <button class="nav-btn nav-new" onclick="newReport()" id="navNew" title="פתיחת טופס ניסוי חדש וריק">➕ טופס חדש</button>
     <button class="nav-btn active" onclick="showForm()" id="navForm">📝 טופס ניסוי</button>
     <button class="nav-btn" onclick="showDashboard()" id="navDash">📊 דוחות שמורים</button>
@@ -489,7 +491,7 @@ body.pdf-export { background:#fff; }
     <button class="btn btn-secondary" onclick="window.print()">🖨️ הדפסה</button>
     <button class="btn btn-secondary" onclick="clearForm()">🗑️ נקה</button>
   </div>
-  <div class="footer-note">Puratos Israel · R&D Bakery · דוח ניסויים דיגיטלי v5.0</div>
+  <div class="footer-note">Puratos Israel · R&D Bakery · דוח ניסויים דיגיטלי v5.2</div>
 </div>
 
 <!-- ============ DASHBOARD VIEW ============ -->
@@ -1055,7 +1057,7 @@ function collectData(status){
 async function pushToSharepoint(reportId,data,htmlContent){
   try{
     const kind=document.getElementById('excelTemplate')?.value||'bakery';
-    const tpl=await fetch(`./templates/${kind}.xlsx?v=5.0`);
+    const tpl=await fetch(`./templates/${kind}.xlsx?v=5.2`);
     if(!tpl.ok) return {ok:false,error:'תבנית האקסל לא נמצאה'};
     const blob=await BakeryXlsxExporter.build(await tpl.arrayBuffer(),data,kind);
     const b64=await new Promise(done=>{const fr=new FileReader();fr.onload=()=>done(fr.result.split(',')[1]);fr.readAsDataURL(blob);});
@@ -1222,7 +1224,7 @@ function safeFileName(report,ext){
 
 async function buildExcelBlob(report){
   const kind=document.getElementById('excelTemplate').value;
-  const response=await fetch(`./templates/${kind}.xlsx?v=5.0`);
+  const response=await fetch(`./templates/${kind}.xlsx?v=5.2`);
   if(!response.ok)throw new Error('לא ניתן לטעון תבנית Excel');
   return await BakeryXlsxExporter.build(await response.arrayBuffer(),report,kind);
 }
@@ -1410,9 +1412,10 @@ async function fetchReports(){
   }catch(e){return [];}
 }
 
-async function showDashboard(){draftsOnly=false;await renderDashboardView();}
-async function showDrafts(){draftsOnly=true;await renderDashboardView();}
-async function renderDashboardView(){
+async function showDashboard(){pushScreen();draftsOnly=false;await renderDashboardView(true);}
+async function showDrafts(){pushScreen();draftsOnly=true;await renderDashboardView(true);}
+async function renderDashboardView(skipPush){
+  if(skipPush!==true)pushScreen();
   document.getElementById('formView').style.display='none';
   document.getElementById('dashboardView').style.display='block';
   document.getElementById('navForm').classList.remove('active');
@@ -1422,7 +1425,27 @@ async function renderDashboardView(){
   renderDashboard();
 }
 
-function showForm(){
+// ===== כפתור אחורה: חוזר למסך הקודם באפליקציה (טופס / דוחות שמורים / טיוטות) =====
+let navStack=[];
+function currentScreen(){
+  if(document.getElementById('dashboardView').style.display==='block')return draftsOnly?'drafts':'dash';
+  return 'form';
+}
+function pushScreen(){const c=currentScreen();if(navStack[navStack.length-1]!==c)navStack.push(c);if(navStack.length>20)navStack.shift();}
+function goBack(){
+  const cur=currentScreen();
+  while(navStack.length&&navStack[navStack.length-1]===cur)navStack.pop();
+  const prev=navStack.pop();
+  if(prev==='form'){showForm(true);return;}
+  if(prev==='dash'){draftsOnly=false;renderDashboardView(true);return;}
+  if(prev==='drafts'){draftsOnly=true;renderDashboardView(true);return;}
+  if(cur!=='form'){showForm(true);return;}            // מדשבורד בלי היסטוריה -> לטופס
+  if(history.length>1)history.back();                  // מהטופס -> דף קודם בדפדפן
+  else showMsg('אין מסך קודם',1500);
+}
+
+function showForm(skipPush){
+  if(skipPush!==true)pushScreen();
   document.getElementById('formView').style.display='block';
   document.getElementById('dashboardView').style.display='none';
   document.getElementById('navForm').classList.add('active');
@@ -1711,6 +1734,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 #successMsg{max-width:88vw}
 </style>
 
+<script>window.AILON_SHELL={home:false,share:false,install:false};</script>
 <script src="../_shared/ailon-shell.js" defer></script>
 </body>
 </html>
